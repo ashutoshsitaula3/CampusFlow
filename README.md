@@ -1,5 +1,9 @@
 # CampusFlow
 
+[![CampusFlow CI](https://github.com/ashutoshsitaula3/CampusFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ashutoshsitaula3/CampusFlow/actions/workflows/ci.yml)
+
+**[Launch the live demo →](https://ashutoshsitaula3.github.io/CampusFlow/)** · [Source code](https://github.com/ashutoshsitaula3/CampusFlow)
+
 **Campus route planning, schedule-aware navigation, and shortest-path exploration.**
 
 CampusFlow is an independent engineering prototype inspired by Gettysburg College. It models a campus as a weighted, undirected graph and makes routing decisions visible: choose a start and destination, adjust walking pace and path constraints, compare Dijkstra versus A*, and build a day of timed stops.
@@ -19,6 +23,10 @@ CampusFlow is an independent engineering prototype inspired by Gettysburg Colleg
 | Quality | Java and JavaScript regression suites plus HTTP integration tests |
 
 > **Dataset scope:** The locations are named after actual campus buildings. The schematic, edge distances, stairs, closures, and estimated walking times are synthetic and unverified. It is not a GPS navigation or accessibility service, and is not affiliated with Gettysburg College.
+
+## Example: Hanson Hall → Science Center
+
+In the browser demo, Dijkstra and A* both find a modeled 394 m route. Dijkstra expands 20 nodes; A* expands 6 (70% fewer on this specific example). This is a search-effort comparison, not a universal performance or real-world travel claim.
 
 ## Quick start
 
@@ -42,7 +50,7 @@ Serve the `docs/` directory from any static host, or from the repository root:
 python3 -m http.server 8000 --directory docs
 ```
 
-Open <http://127.0.0.1:8000>. The browser performs routing locally. GitHub Pages can serve this directory directly (no backend deployment required).
+Open <http://127.0.0.1:8000>. The browser performs routing locally. The [public GitHub Pages demo](https://ashutoshsitaula3.github.io/CampusFlow/) serves this directory directly; the Java server is not deployed there.
 
 ### Container
 
