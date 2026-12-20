@@ -1,29 +1,113 @@
 # CampusFlow
 
-A Java campus navigation prototype inspired by Gettysburg College. It models buildings as a weighted graph and uses Dijkstra's algorithm to find shortest routes.
+**Campus route planning, schedule-aware navigation, and shortest-path exploration.**
 
-## Run locally
-Requires Java 8 or newer.
+CampusFlow is an independent engineering prototype inspired by Gettysburg College. It models a campus as a weighted, undirected graph and makes routing decisions visible: choose a start and destination, adjust walking pace and path constraints, compare Dijkstra versus A*, and build a day of timed stops.
 
-```sh
-javac -d out src/*.java
-java -cp out CampusFlow
-java -cp out CampusFlowTest
+## Features
+
+| Feature | Implementation |
+| --- | --- |
+| Interactive route planner | Responsive campus schematic with 14 named destinations, 10 junctions and 37 undirected edges |
+| Shortest-path routing | Priority-queue Dijkstra and A* using an admissible Euclidean heuristic |
+| Dynamic constraints | Simulated stair avoidance and an illustrative path closure |
+| Day planner | Sorted class or appointment stops, inferred walk durations and five-minute departure buffer |
+| Algorithm lab | Shortest distance and expanded-node counts for both searches |
+| Java REST API | Dependency-free Java 21 HTTP server with route, comparison and health endpoints |
+| Static demo | Browser-side graph engine with the same dataset; works without a server |
+| Persistence | On-device local storage for scheduled stops; no remote user data |
+| Quality | Java and JavaScript regression suites plus HTTP integration tests |
+
+> **Dataset scope:** The locations are named after actual campus buildings. The schematic, edge distances, stairs, closures, and estimated walking times are synthetic and unverified. It is not a GPS navigation or accessibility service, and is not affiliated with Gettysburg College.
+
+## Quick start
+
+### Full-stack mode (recommended)
+
+Requires Java 21+ and a modern browser. No external Java dependencies.
+
+```bash
+git clone https://github.com/ashutoshsitaula3/CampusFlow.git
+cd CampusFlow
+java backend/CampusFlowServer.java
 ```
 
-## Current features
-- Undirected weighted graph
-- Shortest path calculation and route reconstruction
-- Estimated walking time at 80 meters per minute
-- Four automated test cases
+Open <http://127.0.0.1:8080>. The interface detects and uses the Java API automatically.
 
-Distances are illustrative, not surveyed campus data. Not intended for real navigation.
+### Static demo
 
-## Roadmap
-- Verified campus paths and accessibility information
-- Priority-queue Dijkstra and A* benchmarking
-- REST API and interactive web map
-- Schedule-aware navigation
+Serve the `docs/` directory from any static host, or from the repository root:
 
-## Development status
-Initial command-line prototype, created with AI assistance. Future work will focus on verifying data, improving algorithms, and deploying a web interface.
+```bash
+python3 -m http.server 8000 --directory docs
+```
+
+Open <http://127.0.0.1:8000>. The browser performs routing locally. GitHub Pages can serve this directory directly (no backend deployment required).
+
+### Container
+
+```bash
+docker build -t campusflow .
+docker run --rm -p 127.0.0.1:8080:8080 campusflow
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Campus planner UI"] --> Local["Browser routing engine"]
+    UI --> API["Java HTTP API"]
+    API --> Java["Java routing engine"]
+    Local --> Data["Shared campus graph CSV"]
+    Java --> Data
+    UI --> Storage["Local schedule storage"]
+```
+
+- [Architecture and algorithm design](docs/ARCHITECTURE.md)
+- [Dataset provenance and limitations](docs/DATA.md)
+- [Developer guide and interview practice](docs/DEVELOPMENT.md)
+
+### API examples
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/health` | Service and graph status |
+| `GET /api/route?start=hanson&end=science&algorithm=astar` | Shortest route |
+| `GET /api/compare?start=hanson&end=science` | Compare A* and Dijkstra |
+
+Optional query parameters: `speed` (30–150 m/min), `avoidStairs` (true/false), and `closed` (comma-separated edge keys, e.g. `j2:j5`). Invalid routes return HTTP 400; unreachable routes return a valid result with `found: false`.
+
+## Testing
+
+Requires Java 21+ and Node.js 20+.
+
+```bash
+java backend/CampusFlowServer.java --test
+npm test
+# Start Java server in a separate terminal, then:
+npm run test:api
+```
+
+The Java and JavaScript regression suites each compare route outcomes for 24 × 24 ordered node pairs under both stairs settings (1,152 comparisons per engine). Additional cases check unreachable routes, route reconstruction, input rejection, closure constraints and schedule calculations. HTTP integration tests verify responses and Java/browser cost agreement.
+
+## Project layout
+
+```text
+backend/                 Java route engine and HTTP server
+docs/                    Static web dashboard and technical notes
+docs/data/campus.csv     Shared graph model
+tests/                   Node.js unit and API integration tests
+src/                     Original command-line prototype (v0.1)
+.github/workflows/       Automated CI configuration
+```
+
+## Next milestones
+
+- Survey public pedestrian paths, surface types and distances; document verification dates.
+- Import a geo-referenced pedestrian network with appropriate data attribution.
+- Define proper accessibility parameters with campus accessibility staff.
+- Add robust schedule conflict handling, optional calendar import and independently tested persistence.
+- Benchmark search on much larger generated graphs; evaluate latency and memory.
+- Deploy the Java service separately from the static frontend with monitoring and rate limits.
+
+CampusFlow prioritizes testable routing logic and transparent data assumptions over an inaccurate claim of real-world turn-by-turn navigation.

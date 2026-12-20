@@ -1,0 +1,33 @@
+name: CampusFlow CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Java graph regression
+        run: java backend/CampusFlowServer.java --test
+      - name: Browser engine regression
+        run: npm test
+      - name: Java HTTP API integration
+        run: |
+          java backend/CampusFlowServer.java 8080 > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8080/api/health; then break; fi
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:8080/api/health
+          npm run test:api

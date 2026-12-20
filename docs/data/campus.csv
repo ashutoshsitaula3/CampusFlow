@@ -1,0 +1,64 @@
+# CampusFlow schematic dataset v1. Coordinates are illustrative, not GPS.
+# node,id,name,category,x,y
+node,jaeger,Jaeger Center,fitness,115,105
+node,dining,Dining Center,food,315,95
+node,cub,College Union Building,student,325,245
+node,library,Musselman Library,academic,535,240
+node,paul,Paul Hall,residence,535,120
+node,hanson,Hanson Hall,residence,770,140
+node,science,Science Center,academic,300,410
+node,masters,Masters Hall,academic,170,410
+node,penn,Pennsylvania Hall,academic,535,410
+node,weidensall,Weidensall Hall,academic,725,395
+node,glatfelter,Glatfelter Hall,academic,510,565
+node,schmucker,Schmucker Hall,academic,740,555
+node,patrick,Patrick Hall,residence,865,250
+node,chapel,Christ Chapel,student,875,415
+node,j1,North Walk,junction,325,155
+node,j2,Library Walk,junction,455,240
+node,j3,East Walk,junction,680,240
+node,j4,Science Walk,junction,325,340
+node,j5,Quad South,junction,455,410
+node,j6,East Quad,junction,680,410
+node,j7,South Walk,junction,680,545
+node,j8,Residence Walk,junction,865,145
+node,j9,West Walk,junction,115,325
+node,j10,Quad North,junction,455,155
+# edge,start,end,multiplier,kind; length is ceil(Euclidean distance * 0.65 * multiplier)
+edge,jaeger,j9,1.05,walk
+edge,jaeger,j1,1.12,walk
+edge,dining,j1,1.0,walk
+edge,cub,j1,1.0,walk
+edge,cub,j2,1.05,walk
+edge,cub,j4,1.0,walk
+edge,library,j2,1.0,walk
+edge,library,j3,1.0,walk
+edge,library,j10,1.0,walk
+edge,paul,j10,1.0,walk
+edge,paul,j3,1.06,walk
+edge,hanson,j3,1.0,walk
+edge,hanson,j8,1.0,walk
+edge,patrick,j8,1.0,walk
+edge,patrick,j3,1.1,walk
+edge,science,j4,1.0,walk
+edge,science,j5,1.0,walk
+edge,masters,j9,1.0,walk
+edge,masters,j4,1.0,walk
+edge,penn,j5,1.0,walk
+edge,penn,j6,1.0,walk
+edge,library,penn,1.0,stairs
+edge,weidensall,j6,1.0,walk
+edge,weidensall,chapel,1.0,walk
+edge,chapel,j3,1.08,walk
+edge,glatfelter,j5,1.0,walk
+edge,glatfelter,j7,1.0,walk
+edge,schmucker,j7,1.0,walk
+edge,schmucker,chapel,1.0,walk
+edge,j1,j10,1.0,walk
+edge,j10,j2,1.0,walk
+edge,j2,j5,1.0,walk
+edge,j2,j4,1.03,walk
+edge,j4,j9,1.0,walk
+edge,j4,j5,1.0,walk
+edge,j3,j6,1.0,walk
+edge,j6,j7,1.0,walk
