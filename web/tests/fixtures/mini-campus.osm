@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC TEST FIXTURE. Invented coordinates and invented building names. This is NOT real map data
+     and does not describe Gettysburg College or any real place. It exists to exercise every importer rule. -->
+<osm version="0.6" generator="CampusFlow test fixture">
+  <node id="1" lat="40.0000" lon="-75.0000"/>
+  <node id="2" lat="40.0003" lon="-75.0000"/>
+  <node id="3" lat="40.0006" lon="-75.0000"/>
+  <node id="4" lat="40.0006" lon="-74.9990"/>
+  <node id="5" lat="40.0012" lon="-75.0004"/>
+  <node id="6" lat="40.0012" lon="-74.9990"/>
+  <node id="7" lat="40.0006" lon="-74.9980"/>
+  <node id="8" lat="40.0000" lon="-74.9980"/>
+  <node id="9" lat="40.0008" lon="-74.9995"/>
+  <node id="20" lat="40.0100" lon="-75.0000"/>
+  <node id="21" lat="40.0100" lon="-74.9990"/>
+  <!-- Fixture Hall A footprint (entrance on node 102) -->
+  <node id="101" lat="39.99995" lon="-75.00035"/>
+  <node id="102" lat="40.00005" lon="-75.00035"><tag k="entrance" v="main"/></node>
+  <node id="103" lat="40.00005" lon="-75.00025"/>
+  <node id="104" lat="39.99995" lon="-75.00025"/>
+  <!-- Fixture Hall B footprint and its annex (same name, merged into one destination) -->
+  <node id="111" lat="40.00055" lon="-74.99775"/>
+  <node id="112" lat="40.00065" lon="-74.99775"/>
+  <node id="113" lat="40.00065" lon="-74.99765"/>
+  <node id="114" lat="40.00055" lon="-74.99765"/>
+  <node id="121" lat="40.00070" lon="-74.99770"/>
+  <node id="122" lat="40.00075" lon="-74.99770"/>
+  <node id="123" lat="40.00075" lon="-74.99760"/>
+  <node id="124" lat="40.00070" lon="-74.99760"/>
+  <!-- Far Away Hall: more than 120 m from any path -->
+  <node id="131" lat="40.00500" lon="-75.02000"/>
+  <node id="132" lat="40.00505" lon="-75.02000"/>
+  <node id="133" lat="40.00505" lon="-75.01990"/>
+  <node id="134" lat="40.00500" lon="-75.01990"/>
+  <!-- Island Hall: near an isolated path fragment -->
+  <node id="141" lat="40.01005" lon="-75.00035"/>
+  <node id="142" lat="40.01015" lon="-75.00035"/>
+  <node id="143" lat="40.01015" lon="-75.00025"/>
+  <node id="144" lat="40.01005" lon="-75.00025"/>
+  <!-- An unnamed building must be ignored -->
+  <node id="151" lat="40.00060" lon="-75.00040"/>
+  <node id="152" lat="40.00065" lon="-75.00040"/>
+  <node id="153" lat="40.00065" lon="-75.00030"/>
+
+  <way id="1001"><nd ref="1"/><nd ref="2"/><nd ref="3"/><tag k="highway" v="footway"/></way>
+  <way id="1002"><nd ref="3"/><nd ref="4"/><tag k="highway" v="footway"/></way>
+  <way id="1003"><nd ref="3"/><nd ref="5"/><tag k="highway" v="steps"/></way>
+  <way id="1004"><nd ref="5"/><nd ref="6"/><tag k="highway" v="path"/><tag k="wheelchair" v="yes"/><tag k="surface" v="asphalt"/></way>
+  <way id="1005"><nd ref="4"/><nd ref="6"/><nd ref="7"/><tag k="highway" v="service"/></way>
+  <way id="1006"><nd ref="7"/><nd ref="8"/><tag k="highway" v="motorway"/></way>
+  <way id="1007"><nd ref="1"/><nd ref="8"/><tag k="highway" v="footway"/><tag k="foot" v="no"/></way>
+  <way id="1008"><nd ref="2"/><nd ref="8"/><tag k="highway" v="footway"/><tag k="access" v="private"/></way>
+  <way id="1009"><nd ref="4"/><nd ref="7"/><tag k="highway" v="cycleway"/></way>
+  <way id="1010"><nd ref="1"/><nd ref="99"/><nd ref="3"/><tag k="highway" v="footway"/></way>
+  <way id="1011"><nd ref="3"/><nd ref="9"/><nd ref="4"/><tag k="highway" v="footway"/></way>
+  <way id="1012"><nd ref="20"/><nd ref="21"/><tag k="highway" v="footway"/></way>
+
+  <way id="2001"><nd ref="101"/><nd ref="102"/><nd ref="103"/><nd ref="104"/><nd ref="101"/><tag k="building" v="university"/><tag k="name" v="Fixture Hall A"/></way>
+  <way id="2002"><nd ref="111"/><nd ref="112"/><nd ref="113"/><nd ref="114"/><nd ref="111"/><tag k="building" v="dormitory"/><tag k="name" v="Fixture Hall B"/></way>
+  <way id="2003"><nd ref="121"/><nd ref="122"/><nd ref="123"/><nd ref="124"/><nd ref="121"/><tag k="building" v="dormitory"/><tag k="name" v="Fixture Hall B"/></way>
+  <way id="2004"><nd ref="131"/><nd ref="132"/><nd ref="133"/><nd ref="134"/><nd ref="131"/><tag k="building" v="university"/><tag k="name" v="Far Away Hall"/></way>
+  <way id="2005"><nd ref="141"/><nd ref="142"/><nd ref="143"/><nd ref="144"/><nd ref="141"/><tag k="building" v="university"/><tag k="name" v="Island Hall"/></way>
+  <way id="2006"><nd ref="151"/><nd ref="152"/><nd ref="153"/><nd ref="151"/><tag k="building" v="yes"/></way>
+</osm>
