@@ -4,3 +4,9 @@ out/
 node_modules/
 server.log
 *.log
+core/out/
+core/out-test/
+web/node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/
