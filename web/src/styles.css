@@ -556,3 +556,23 @@ input[type='file'].input { padding: 9px 10px; }
 @media (max-width: 760px) {
   .reach-banner { top: 17px; left: 54%; font-size: .875rem; padding: 9px 8px; }
 }
+
+/* On-device walking measurements */
+.walk-timer { margin-top: 14px; font-variant-numeric: tabular-nums; }
+.walk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.walk-timer summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--link); }
+.walk-live, .walk-summary { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; }
+.walk-live p, .walk-summary p { margin-block: 6px; }
+.walk-clocks { display: grid; grid-template-columns: 1fr 1fr; color: var(--on-sign); background: var(--sign); padding: 12px; border-radius: 4px; margin-block: 10px; }
+.walk-clocks > div + div { padding-left: 16px; border-left: 1px solid currentColor; }
+.walk-clocks b, .walk-summary strong { font: 700 2rem/1.1 var(--font-display); display: block; }
+.walk-sample { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.walk-sample .walk-row { margin-top: 6px; }
+.walk-filter { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+@media (max-width: 860px) {
+  .walk-timer { scroll-margin-top: calc(max(300px, 46svh) + 12px); }
+}
+@media (max-width: 860px) and (max-height: 530px) {
+  .map-pane { position: relative; }
+  .walk-timer { scroll-margin-top: 12px; }
+}

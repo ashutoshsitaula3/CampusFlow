@@ -9,6 +9,7 @@ import { initialHeading, pathSeconds, routeStats } from '../lib/geometry';
 import { fmtDelta, fmtMetres, fmtMinutes, fmtPercent, plural } from '../lib/format';
 import type { Closure, MapOverlay, RouteOptions, SavedRoute, StairsMode, WalkLogEntry } from '../state/types';
 import { Combobox, type ComboItem } from './Combobox';
+import { WalkTimer } from './WalkTimer';
 import { DestinationSign } from './Sign';
 import { Empty } from './Status';
 
@@ -140,6 +141,11 @@ export function RoutePanel(p: Props) {
           </button>
           <Combobox label="To" marker="to" items={items} value={toId} onChange={(id) => p.onTo(id ? ids.get(id) ?? null : null)} placeholder="Choose a building" favorites={p.favorites} onToggleFavorite={p.onToggleFavorite} />
         </div>
+        {net.dataset.metric === 'geo' && <WalkTimer dataset={net.dataset.id}
+          prediction={from !== null && to !== null && current && stats && seconds > 0 ? {
+            from: net.names[from], to: net.names[to], path: current.nodes.map(i => net.ids[i]),
+            pace: opts.paceMpm, metres: stats.metres, predicted: Math.max(1, Math.round(seconds)),
+          } : null} />}
         {p.locate?.error && <p className="note note-warn" role="status">{p.locate.error}</p>}
       </section>
 
@@ -249,7 +255,7 @@ export function RoutePanel(p: Props) {
 
       <details className="disclosure">
         <summary className="h3">Walk log</summary>
-        {p.history.length === 0 ? <p className="note">Use “Log this walk” on a route to start a private log. Nothing leaves your browser.</p> : (
+        {p.history.length === 0 ? <p className="note">“Log this walk” records planned distances and times only. Use the walk timer on a geographic map to measure actual trips.</p> : (
           <>
             <dl className="facts">
               <div><dt>Walks logged</dt><dd>{p.history.length}</dd></div>
