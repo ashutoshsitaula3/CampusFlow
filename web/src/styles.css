@@ -576,3 +576,17 @@ input[type='file'].input { padding: 9px 10px; }
   .map-pane { position: relative; }
   .walk-timer { scroll-margin-top: 12px; }
 }
+
+.study { margin-top: 10px; border: 1px solid var(--rule); border-radius: 5px; }
+.study-toggle { width: 100%; min-height: 44px; padding: 8px 12px; border: none; background: var(--paper-2); font-weight: 700; color: var(--link); }
+.study-body { padding: 0 12px 4px; }
+.study-status { font-weight: 600; color: var(--ok); margin-bottom: 8px; }
+.study-route { background: var(--paper); color: var(--ink); width: 100%; text-align: left; padding: 12px 8px; border: 1px solid var(--rule); border-radius: 5px; margin-bottom: 7px; }
+.study-route:hover, .study-route[aria-pressed=true] { border-color: var(--link); background: var(--paper-2); }
+.study-route[aria-pressed=true] { box-shadow: inset 3px 0 var(--link); }
+.study-route .walk-row { font-size: .875rem; color: var(--ink-2); }
+.study-track { display: flex; gap: 4px; margin: 8px 0 5px; }
+.study-track i { flex: 1; height: 8px; border-radius: 2px; background: var(--rule); }
+.study-track .done { background: var(--ok); }
+.study-results { margin-block: 10px; }
+.study-results p { margin-block: 8px; }

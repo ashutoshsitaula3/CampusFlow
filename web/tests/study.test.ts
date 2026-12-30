@@ -1,0 +1,31 @@
+import { expect, it } from 'vitest';
+import { protocol, studyResults, studyCsv } from '../src/engine/study';
+
+function walk(index: number, started = 1000) {
+  const { from, to } = protocol[index];
+  return { from, to, started, predicted: 300, actual: 350, metres: 400, pace: 80, path: [from, 'junction', to] };
+}
+
+it('excludes the reverse direction and other pace settings', () => {
+  const w = walk(0);
+  const result = studyResults([{ ...w, path: w.path.reverse() }, { ...walk(0), pace: 70 }]);
+  expect(result.count).toBe(0);
+  expect(result.stats).toBeNull();
+});
+
+it('caps each route at ten in chronological order without choosing better predictions', () => {
+  const rows = Array.from({length: 10}, (_,i) => walk(1, i + 1));
+  const later = { ...walk(1, 11), actual: 300 };
+  const result = studyResults([later, ...rows]);
+  expect(result.count).toBe(10);
+  expect(result.stats?.meanAbsolute).toBe(50);
+  expect(studyResults([later, ...rows.slice(1)]).stats?.meanAbsolute).toBe(45);
+});
+
+it('reports all three routes and omits raw timestamps and path identifiers', () => {
+  const result = studyResults(protocol.flatMap((_,i) => Array.from({length: 10}, (_,k) => walk(i, 1767300000000+k))));
+  const csv = studyCsv(result);
+  expect(csv).toContain('All routes,80,30,30,50.00,50.00,30');
+  expect(csv).not.toMatch(/1767300000000|junction|start_utc/);
+  expect(csv.trimEnd().split('\r\n')).toHaveLength(5);
+});

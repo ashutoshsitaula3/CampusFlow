@@ -2,9 +2,9 @@
 
 CampusFlow measures elapsed time between two manual taps. The timer never records a GPS trace. This protocol tests the predicted duration of specific trips. It cannot establish the physical length or accessibility of a path.
 
-## First field study
+## [30-walk field study](https://ashutoshsitaula3.github.io/CampusFlow/?view=study)
 
-Use the Gettysburg College map, one device and a single browser tab. Pick a comfortable pace setting before the study and keep it fixed. Try three repetitions of each of these walks in the direction shown, spread across different days.
+Use the Gettysburg College map, one device and a single browser tab. Select a route in **30-walk study**. This loads the endpoints and sets the prediction pace to 80 m/min. Walk at your natural pace. Aim for ten repetitions of each walk in the direction shown, spread across different days.
 
 | From | To |
 | --- | --- |
@@ -17,6 +17,12 @@ Use the Gettysburg College map, one device and a single browser tab. Pick a comf
 3. At the destination entrance, select **Finish walk**. Save the measurement if you followed the intended route. Discard wrong turns, unrelated stops or missed taps, and keep a separate count of excluded trials and reasons. Retain valid trips even if they differ greatly from the prediction.
 4. Open **Timing accuracy**. With multiple paths recorded, select **Current path only** to compare identical sequences of graph nodes. Reversing direction or taking an alternative path creates a different group. Pace changes do not create separate groups.
 5. Export CSV before clearing browser data. The export includes UTC start times and route identifiers. Share aggregate statistics publicly and keep raw travel records private.
+
+## Study inclusion and privacy
+
+Progress is calculated from the earliest ten retained measurements for each directed building pair at the study pace. Existing measurements count automatically. Alternative paths between the same endpoints count too. Use **Current path only** in Timing accuracy to inspect a single path. Removing an included trial promotes the next eligible measurement, if available.
+
+**Export study summary** downloads per-route counts, targets, mean absolute errors, signed mean errors and counts within a minute, followed by the pooled results. Routes without observations have blank metrics. This file omits timestamps and individual journeys, but names the three routes. Use **Export CSV** in Timing accuracy only if you need the detailed records.
 
 ## Interpreting the summary
 
