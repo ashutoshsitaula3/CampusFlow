@@ -12,6 +12,8 @@ Independent student project. The college has not endorsed or surveyed these rout
 
 ## Check a prediction on foot
 
+[Open the 30-walk study](https://ashutoshsitaula3.github.io/CampusFlow/?view=study) to track ten walks on each of three routes. Selecting a route sets its endpoints and the model pace of 80 m/min. The study summary groups measurements by direction and omits individual trip timestamps.
+
 In [Route](https://ashutoshsitaula3.github.io/CampusFlow/), choose a walk on the Gettysburg College map and tap **Start walk timer** at the entrance. Tap **Finish walk** on arrival, then **Save measurement**. Open **Timing accuracy** to compare estimates with elapsed times, review repeated walks on one path or export the results as CSV.
 
 The timer uses the device clock without GPS tracking. Measurements stay in your browser. **Log this walk** saves a plan separately and never affects accuracy. The [field test guide](docs/WALK_TEST.md) explains how to collect and interpret observations. No campus timing results are claimed here.
@@ -110,7 +112,7 @@ cd web
 npm ci
 npm run dev        # development server
 npm run build      # typecheck + production build into web/dist
-npm test           # 218 unit and component tests (vitest)
+npm test           # 221 unit and component tests (vitest)
 ```
 
 Browser tests need a Chrome or Chromium:

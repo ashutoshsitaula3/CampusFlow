@@ -62,3 +62,32 @@ test('path filtering, clearing and cancelling leave the expected measurements', 
   await page.getByText('Confirm deleting all measurements').click();
   await expect(page.locator('.walk-timer summary')).toHaveCount(0);
 });
+
+test('study loads each route and restores progress after a reload', async ({page}) => {
+  const epoch = Date.UTC(2026,0,5,15);
+  await page.clock.setFixedTime(epoch);
+  await page.goto('/?view=study');
+  const study = page.getByRole('region', {name:'Walking study'});
+  await expect(study).toContainText('0 / 30');
+  await expect(study.getByText('Export study summary')).toHaveCount(0);
+  for (const [from,to] of [['College Union Building','Pennsylvania Hall'],['Musselman Library','The Dining Center'],['Hanson Hall','Science Center']]) {
+    await study.getByRole('button', { name: new RegExp(from) }).click();
+    await expect(page.getByRole('combobox',{name:'From'})).toHaveValue(from);
+    await expect(page.getByRole('combobox',{name:'To'})).toHaveValue(to);
+  }
+  await page.getByRole('button',{name:'Start walk timer'}).click();
+  await page.clock.setFixedTime(epoch + 360000);
+  await page.getByText('Finish walk').click();
+  await page.getByText('Save measurement').click();
+  await expect(study).toContainText('1 / 30');
+  await page.reload();
+  await expect(study).toContainText('1 / 30');
+  const pending = page.waitForEvent('download');
+  await study.getByText('Export study summary').click();
+  const csv = await readFile(await (await pending).path(), 'utf8');
+  expect(csv).toContain('Hanson Hall → Science Center,80,1,10,');
+  expect(csv).not.toContain('2026-01-05');
+  await page.locator('.walk-timer summary').click();
+  await page.getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(study).toContainText('0 / 30');
+});

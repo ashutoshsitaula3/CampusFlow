@@ -142,6 +142,14 @@ export function RoutePanel(p: Props) {
           <Combobox label="To" marker="to" items={items} value={toId} onChange={(id) => p.onTo(id ? ids.get(id) ?? null : null)} placeholder="Choose a building" favorites={p.favorites} onToggleFavorite={p.onToggleFavorite} />
         </div>
         {net.dataset.metric === 'geo' && <WalkTimer dataset={net.dataset.id}
+          onPick={(a, b, pace) => {
+            const start = net.index.get(a), end = net.index.get(b);
+            if (start === undefined || end === undefined) return;
+            setChoice(0);
+            p.onFrom(start);
+            p.onTo(end);
+            p.setOpts({ ...opts, paceMpm: pace });
+          }}
           prediction={from !== null && to !== null && current && stats && seconds > 0 ? {
             from: net.names[from], to: net.names[to], path: current.nodes.map(i => net.ids[i]),
             pace: opts.paceMpm, metres: stats.metres, predicted: Math.max(1, Math.round(seconds)),

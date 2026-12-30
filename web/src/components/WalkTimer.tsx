@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { clock, isJournal, timingStats, walkCsv, type Journal, type Prediction } from '../engine/measure';
 import { usePersisted } from '../lib/storage';
+import { WalkStudy, type PickRoute } from './WalkStudy';
 import { download } from './DataPanel';
 
-interface Props { dataset: string; prediction: Prediction | null }
+interface Props { onPick: PickRoute; dataset: string; prediction: Prediction | null }
 
 function difference(error: number) {
   return error === 0 ? 'On estimate' : clock(Math.abs(error)) + (error > 0 ? ' longer' : ' faster');
 }
 
-export function WalkTimer({ dataset, prediction }: Props) {
+export function WalkTimer({ dataset, prediction, onPick }: Props) {
   const [{ active, samples }, update, ok] = usePersisted<Journal>(
     'campusflow.v2.measurements.' + dataset, { active: null, samples: [] }, isJournal);
   const [now, tick] = useState(Date.now);
@@ -60,7 +61,8 @@ export function WalkTimer({ dataset, prediction }: Props) {
   const stats = timingStats(rows);
   const changed = active && (!prediction || prediction.pace !== active.pace ||
     prediction.path.join('\0') !== active.path.join('\0'));
-  if (!active && !prediction && !stats) return null;
+  const study = dataset === 'gettysburg-osm';
+  if (!study && !active && !prediction && !stats) return null;
   return <div className="walk-timer" ref={panel}>
     {active ? <div className="walk-live">
       <div className="walk-row"><strong>{running ? 'Walk in progress' : 'Review walk'}</strong>
@@ -82,6 +84,7 @@ export function WalkTimer({ dataset, prediction }: Props) {
       <button className="btn" onClick={start}>Start walk timer</button>
       <span>Predicted <b>{clock(prediction.predicted)}</b></span>
     </div>}
+    {study && <div hidden={!!active}><WalkStudy samples={samples} prediction={prediction} onPick={onPick} /></div>}
     {!ok && <p className="note note-warn" role="alert">Browser storage failed. Export saved measurements before leaving this tab.</p>}
     {stats && <details open={open} onToggle={e => expand(e.currentTarget.open)}>
       <summary>Timing accuracy · {samples.length} {samples.length === 1 ? 'walk' : 'walks'}</summary>
