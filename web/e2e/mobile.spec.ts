@@ -24,3 +24,12 @@ test('phone: tapping a building opens its actions', async ({ page }) => {
   await page.getByRole('button', { name: 'Go here' }).tap();
   await expect(page.getByRole('group', { name: /^Route to Dining Center/ })).toBeVisible();
 });
+
+test('the active stopwatch and Finish button remain visible below the sticky map', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Start walk timer' }).tap();
+  await expect(page.getByRole('button', { name: 'Finish walk' })).toBeInViewport({ ratio: 1 });
+  const map = await page.locator('.map-pane').boundingBox();
+  const timer = await page.getByRole('timer').boundingBox();
+  expect(timer!.y).toBeGreaterThan(map!.y + map!.height);
+});

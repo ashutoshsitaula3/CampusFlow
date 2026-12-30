@@ -133,7 +133,7 @@ describe('route planning', () => {
     expect(within(log).getByText('2')).toBeInTheDocument();
     expect(screen.getByText(/Most frequent destinations/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Clear walk log' }));
-    expect(screen.getByText(/start a private log/)).toBeInTheDocument();
+    expect(screen.getByText(/records planned distances and times only/)).toBeInTheDocument();
   });
 });
 
