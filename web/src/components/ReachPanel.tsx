@@ -56,9 +56,9 @@ export function ReachPanel({ net, origin, pace, blocked, setBlocked, onOrigin, o
       routes, markers: [], trace: null,
       fitKey: 'reach-' + origin + '-' + selected,
       fitNodes,
-      reach: { times: after.map(m => Math.ceil(m / speed)), lines: reachableLines(net, after, costs, budget), inside: new Set(places.filter(i => after[i] <= budget)), selected },
+      reach: { minutes, times: after.map(m => Math.ceil(m / speed)), lines: reachableLines(net, after, costs, budget), inside: new Set(places.filter(i => after[i] <= budget)), selected },
     });
-  }, [net, base, before, speed, after, costs, budget, buildings, places, selected, origin, onOverlay]);
+  }, [net, base, before, speed, minutes, after, costs, budget, buildings, places, selected, origin, onOverlay]);
 
   function showTime(m: number) {
     if (!Number.isFinite(m)) return 'No path';
@@ -93,7 +93,7 @@ export function ReachPanel({ net, origin, pace, blocked, setBlocked, onOrigin, o
         <button className="btn btn-quiet" disabled={!blocked.size} onClick={() => setBlocked(new Set())}>Reset paths</button>
       </div>
       {blocked.size > 0 && <>
-        <p role="status" className="note note-warn">{lost} out of reach since closure · {delayed.length} trips affected</p>
+        <p role="status" className="note note-warn">{lost} newly out of reach · {delayed.length} {delayed.length === 1 ? "trip" : "trips"} affected</p>
         {delayed.length > 0 && <button className="reach-row" aria-pressed={selected === delayed[0]} onClick={() => setFocus(selected === delayed[0] ? null : delayed[0])}>
           <span>Largest change<small>{net.names[delayed[0]]}</small></span>
           <b>{showTime(before[delayed[0]])} → {showTime(after[delayed[0]])}</b>

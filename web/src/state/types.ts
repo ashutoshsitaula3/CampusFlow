@@ -24,7 +24,7 @@ export interface ScheduleSettings {
 }
 
 export interface MapOverlay {
-  reach?: { times: Float64Array; lines: string; inside: Set<number>; selected: number | null };
+  reach?: { minutes: number; times: Float64Array; lines: string; inside: Set<number>; selected: number | null };
   routes: { nodes: number[]; role: 'primary' | 'alt' | 'errand' | 'leg' }[];
   markers: { node: number; label: string; kind: 'from' | 'to' | 'stop' }[];
   trace: TraceOverlay | null;

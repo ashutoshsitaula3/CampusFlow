@@ -552,3 +552,7 @@ input[type='file'].input { padding: 9px 10px; }
 .reach-eta { font: 700 12px var(--font-display); fill: var(--ink); }
 .reach-link { border: 0; background: transparent; color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-align: left; padding: 6px 0; min-height: 44px; }
 .map-banner { pointer-events: none; }
+.legend[open] ~ .reach-banner { display: none; }
+@media (max-width: 760px) {
+  .reach-banner { top: 17px; left: 54%; font-size: .875rem; padding: 9px 8px; }
+}

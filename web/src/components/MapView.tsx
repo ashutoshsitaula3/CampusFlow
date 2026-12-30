@@ -410,10 +410,11 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
             <span>{LINE_LABELS.closed}</span>
           </li>
         </ul>
+        {overlay.reach && <p className="legend-note">Thick green lines show the walking range. Numbers are minutes from A. A solid pink route shows the current walk and a dashed pink route shows the original.</p>}
         <p className="legend-note">Solid lines come from surveyed or mapped data. Dashed lines are simulated, so treat their distances as estimates.</p>
       </details>
 
-      {editClosures && <p className="map-banner" role="status">{overlay.reach ? 'Simulation · minutes' : 'Click a path to close or reopen it.'}</p>}
+      {editClosures && <p className={overlay.reach ? 'map-banner reach-banner' : 'map-banner'} role="status">{overlay.reach ? `Simulation · ${overlay.reach.minutes} min` : 'Click a path to close or reopen it.'}</p>}
 
       {picked !== null && pickedPos && (
         <div
