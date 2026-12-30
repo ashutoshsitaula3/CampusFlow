@@ -15,6 +15,7 @@ import { DataPanel } from './DataPanel';
 import { ErrandsPanel, MAX_STOPS } from './ErrandsPanel';
 import { LabPanel } from './LabPanel';
 import { MapView, type MapAction } from './MapView';
+import { ReachPanel } from './ReachPanel';
 import { RoutePanel, type LocateControl } from './RoutePanel';
 import { SchedulePanel } from './SchedulePanel';
 import { ErrorBoundary } from './Status';
@@ -44,7 +45,7 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
   const key = (name: string) => `campusflow.v2.${name}.${dsId}`;
   const example = EXAMPLE_ROUTES[dsId]?.every((id) => net.index.has(id)) ? EXAMPLE_ROUTES[dsId] : null;
 
-  const [tab, setTab] = useState<Tab>('route');
+  const [tab, setTab] = useState<Tab>(() => new URLSearchParams(window.location.search).get('view') === 'reach' ? 'reach' : 'route');
   const [fromId, setFromId] = usePersisted<string | null>(key('from'), example?.[0] ?? null, isNullableString);
   const [toId, setToId] = usePersisted<string | null>(key('to'), example?.[1] ?? null, isNullableString);
   const [opts, setOpts] = usePersisted<RouteOptions>('campusflow.v2.opts', { paceMpm: DEFAULT_PACE_MPM, stairs: 'allow' }, isRouteOptions);
@@ -56,6 +57,11 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
   const [settings, setSettings] = usePersisted<ScheduleSettings>(key('schedule'), DEFAULT_SCHEDULE_SETTINGS, isScheduleSettings);
 
   const [stops, setStops] = useState<number[]>([]);
+  const [scenario, setScenario] = useState(new Set<number>());
+  const [start, setStart] = useState<number | null>(null);
+  const from = fromId !== null ? net.index.get(fromId) ?? null : null;
+  const origin = start ?? from ?? net.categories.findIndex(c => c !== 'junction');
+  const exploring = tab === 'reach' && origin >= 0;
   const [overlay, setOverlay] = useState<MapOverlay>(emptyOverlay);
   const [editClosures, setEditClosures] = useState(false);
   const [closeUntilToday, setCloseUntilToday] = useState(false);
@@ -63,7 +69,6 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
   const [gps, setGps] = useState({ busy: false, error: null as string | null });
   const scroller = useRef<HTMLDivElement>(null);
 
-  const from = fromId !== null ? net.index.get(fromId) ?? null : null;
   const to = toId !== null ? net.index.get(toId) ?? null : null;
   const favorites = useMemo(() => new Set(favoriteList), [favoriteList]);
 
@@ -75,7 +80,7 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
   const cost = useMemo(() => buildCost(net, opts.stairs, closedEdges), [net, opts.stairs, closedEdges]);
 
   useEffect(() => { if (tab !== 'route' && tab !== 'lab') setEditClosures(false); }, [tab]);
-  useEffect(() => { if (tab === 'data') setOverlay(emptyOverlay); }, [tab]);
+  useEffect(() => { if (tab === 'data' || (tab === 'reach' && !exploring)) setOverlay(emptyOverlay); }, [tab, exploring]);
   useEffect(() => { scroller.current?.scrollTo?.({ top: 0 }); }, [tab]);
 
   const setFrom = useCallback((i: number | null) => { setFromId(i === null ? null : net.ids[i]); setUserNode(null); }, [net, setFromId]);
@@ -116,6 +121,7 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
   // ---- map actions depend on the section in use
   const actions: MapAction[] = useMemo(() => {
     const say = (n: number, what: string) => announce(`${what} ${net.names[n]}.`);
+    if (tab === 'reach') return [{ label: 'Explore from here', run: (n) => { setStart(n); say(n, 'Exploring from'); } }];
     if (tab === 'errands') {
       return [
         { label: 'Start here', run: (n) => { setFrom(n); say(n, 'Start set to'); } },
@@ -161,8 +167,13 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
                 history={history}
                 onLogWalk={(e) => { setHistory((prev) => [...prev, { id: uid(), at: Date.now(), ...e }].slice(-MAX_HISTORY)); toast('Walk logged.'); }}
                 onClearHistory={() => { setHistory([]); toast('Walk log cleared.'); }}
+                onExplore={() => { setStart(from); setScenario(new Set()); setTab('reach'); }}
                 onOverlay={setOverlay} announce={announce} locate={locate}
               />
+            </TabPanel>
+            <TabPanel tab="reach" active={tab}>
+              {exploring ? <ReachPanel net={net} origin={origin} onOrigin={setStart} pace={opts.paceMpm} blocked={scenario} setBlocked={setScenario} onOverlay={setOverlay} />
+                : <p>No named buildings on this map. Choose another dataset under Data.</p>}
             </TabPanel>
             <TabPanel tab="errands" active={tab}>
               <ErrandsPanel net={net} from={from} onFrom={setFrom} cost={cost} opts={opts} selected={stops} setSelected={setStops} onOverlay={setOverlay} favorites={favorites} onToggleFavorite={toggleFavorite} />
@@ -181,7 +192,16 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
       </section>
 
       <section className="map-pane" aria-label="Map">
-        <MapView net={net} from={tab === 'schedule' ? null : from} to={tab === 'errands' || tab === 'schedule' ? null : to} overlay={overlay} closed={closedEdges} editClosures={editClosures} onToggleClosure={toggleClosure} actions={actions} userNode={userNode} />
+        <MapView key={exploring ? 'scenario' : 'planner'} net={net}
+          from={exploring ? origin : tab === 'schedule' ? null : from}
+          to={exploring ? overlay.reach?.selected ?? null : tab === 'errands' || tab === 'schedule' ? null : to}
+          overlay={overlay} closed={exploring ? scenario : closedEdges} editClosures={exploring || editClosures}
+          onToggleClosure={exploring ? (edge) => setScenario(prev => {
+            const next = new Set(prev);
+            if (next.has(edge)) next.delete(edge); else next.add(edge);
+            return next;
+          }) : toggleClosure}
+          actions={actions} userNode={exploring ? null : userNode} />
         {net.dataset.attribution && <p className="attribution">{net.dataset.provenance === 'osm-import' ? <a style={{ color: 'inherit' }} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{net.dataset.attribution}</a> : net.dataset.attribution}</p>}
       </section>
     </main>

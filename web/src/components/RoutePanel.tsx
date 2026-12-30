@@ -18,6 +18,7 @@ interface Props {
   net: Network;
   from: number | null;
   to: number | null;
+  onExplore: () => void;
   onFrom: (i: number | null) => void;
   onTo: (i: number | null) => void;
   opts: RouteOptions;
@@ -165,6 +166,7 @@ export function RoutePanel(p: Props) {
               {' '}{stats.verifiedFraction === 0 ? 'None of this route is surveyed, so treat the distance as an estimate.' : `${fmtPercent(stats.verifiedFraction)} is surveyed.`}
             </p>
             {net.dataset.provenance === 'osm-import' && <p className="note note-warn">Stairs and accessible entrances may be missing from this map. A step-free route cannot be guaranteed.</p>}
+            <button type="button" className="reach-link" onClick={p.onExplore}>Explore a 5-minute walk from here →</button>
             {stats.stairSegments > 0 && <p className="note note-warn">This route uses {plural(stats.stairSegments, 'set')} of stairs ({fmtMetres(stats.stairsMetres)}).</p>}
             {routes.length > 1 && (
               <fieldset className="options">

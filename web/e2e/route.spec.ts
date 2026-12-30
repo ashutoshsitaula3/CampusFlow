@@ -32,7 +32,7 @@ test('closing a path on the map reroutes, lists the closure, and reopening resto
   await page.waitForTimeout(900); // let the route finish drawing
   const p = await routeMidpoint(page);
   await page.mouse.click(p.x, p.y);
-  await expect(page.locator('.edge-closed').first()).toBeAttached();
+  await expect(page.locator('.linework .edge-closed')).toHaveCount(1);
   expect(await metres(page)).toBeGreaterThan(before);
   await page.getByRole('button', { name: 'Done editing' }).click();
   await page.getByRole('button', { name: /^Reopen / }).first().click();
@@ -45,10 +45,10 @@ test('closures survive a reload', async ({ page }) => {
   await page.waitForTimeout(900);
   const p = await routeMidpoint(page);
   await page.mouse.click(p.x, p.y);
-  await expect(page.locator('.edge-closed').first()).toBeAttached();
+  await expect(page.locator('.linework .edge-closed')).toHaveCount(1);
   const closed = await metres(page);
   await page.reload();
-  await expect(page.locator('.edge-closed').first()).toBeAttached();
+  await expect(page.locator('.linework .edge-closed')).toHaveCount(1);
   expect(await metres(page)).toBe(closed);
 });
 
@@ -87,7 +87,7 @@ test('dark theme applies before first paint on a return visit and has no accessi
   await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await expect(page.getByRole('group', { name: /^Route to / })).toBeVisible();
-  for (const tab of ['Route', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
+  for (const tab of ['Route', 'Reach', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
     await page.getByRole('tab', { name: tab }).click();
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map((v) => `${tab}: ${v.id}`)).toEqual([]);
@@ -96,7 +96,7 @@ test('dark theme applies before first paint on a return visit and has no accessi
 
 test('light theme has no accessibility violations on any tab', async ({ page }) => {
   await open(page);
-  for (const tab of ['Route', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
+  for (const tab of ['Route', 'Reach', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
     await page.getByRole('tab', { name: tab }).click();
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map((v) => `${tab}: ${v.id}`)).toEqual([]);
@@ -123,4 +123,30 @@ test('location is requested on demand and selects the nearest mapped building', 
   await page.getByRole('button', { name: 'Use my location as the start' }).click();
   await expect(start).toHaveValue('Science Center');
   await expect(page.getByRole('group', { name: /^Route to Pennsylvania Hall/ })).toBeVisible();
+});
+
+test('walking simulation compares detours without changing the planner', async ({ page }) => {
+  await open(page);
+  const initial = await metres(page);
+  await page.getByRole('button', { name: /Explore a 5-minute/ }).click();
+  await expect(page.locator('.reach-count')).toContainText('11 of 17');
+  await page.getByText('Try biggest detour').click();
+  await expect(page.locator('.reach-count')).toContainText('10 of 17');
+  await page.getByRole('button', { name: /Largest change/ }).click();
+  await expect(page.locator('.route-alt')).toHaveCount(1);
+  await expect(page.locator('.route-primary')).toHaveCount(1);
+  await page.getByRole('tab', { name: 'Route' }).click();
+  await expect(page.locator('.linework .edge-closed')).toHaveCount(0);
+  expect(await metres(page)).toBe(initial);
+});
+
+test('Reach link supports a keyboard time change and reset', async ({ page }) => {
+  await page.goto('/?view=reach');
+  const slider = page.getByRole('slider', { name: 'Walking time in minutes' });
+  await slider.press('End');
+  await expect(page.locator('.reach-count')).toContainText('17 of 17');
+  await page.getByText('Try biggest detour').click();
+  await expect(page.locator('.linework .edge-closed')).toHaveCount(1);
+  await page.getByText('Reset paths').click();
+  await expect(page.locator('.linework .edge-closed')).toHaveCount(0);
 });

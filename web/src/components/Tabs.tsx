@@ -1,8 +1,8 @@
 import { useRef, type ReactNode } from 'react';
 import type { Tab } from '../state/types';
 
-export const TAB_LABELS: Record<Tab, string> = { route: 'Route', errands: 'Errands', schedule: 'Schedule', lab: 'Algorithms', data: 'Data' };
-const ORDER: Tab[] = ['route', 'errands', 'schedule', 'lab', 'data'];
+export const TAB_LABELS: Record<Tab, string> = { route: 'Route', reach: 'Reach', errands: 'Errands', schedule: 'Schedule', lab: 'Algorithms', data: 'Data' };
+const ORDER: Tab[] = ['route', 'reach', 'errands', 'schedule', 'lab', 'data'];
 
 export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});

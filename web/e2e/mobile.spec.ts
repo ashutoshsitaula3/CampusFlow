@@ -12,7 +12,7 @@ test('phone layout: no sideways scrolling, map stays in view, controls are touch
     const box = await page.getByRole('button', { name }).boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44);
   }
-  for (const tab of ['Route', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
+  for (const tab of ['Route', 'Reach', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
     const box = await page.getByRole('tab', { name: tab }).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
