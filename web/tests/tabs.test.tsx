@@ -19,9 +19,9 @@ describe('TabBar', () => {
   it('follows the tabs pattern: one selected tab, roving tabindex, panel labelled by its tab', () => {
     render(<Harness />);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Route', 'Errands', 'Schedule', 'Algorithms', 'Data']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Route', 'Reach', 'Errands', 'Schedule', 'Algorithms', 'Data']);
     expect(tabs.filter((t) => t.getAttribute('aria-selected') === 'true')).toHaveLength(1);
-    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1, -1]);
     const panel = screen.getByRole('tabpanel');
     expect(panel).toHaveAccessibleName('Route');
     expect(panel).toHaveTextContent('Panel route');
@@ -34,8 +34,8 @@ describe('TabBar', () => {
     const names = () => screen.getByRole('tab', { selected: true }).textContent;
     screen.getByRole('tab', { name: 'Route' }).focus();
     await user.keyboard('{ArrowRight}');
-    expect(names()).toBe('Errands');
-    expect(screen.getByRole('tab', { name: 'Errands' })).toHaveFocus();
+    expect(names()).toBe('Reach');
+    expect(screen.getByRole('tab', { name: 'Reach' })).toHaveFocus();
     await user.keyboard('{End}');
     expect(names()).toBe('Data');
     await user.keyboard('{ArrowRight}');

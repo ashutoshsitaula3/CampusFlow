@@ -271,6 +271,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
           {groups.osm && <path d={groups.osm} className="edge edge-osm" />}
           {groups.surveyed && <path d={groups.surveyed} className="edge edge-surveyed" />}
           {groups.stairs && <path d={groups.stairs} className="edge edge-stairs" />}
+          {overlay.reach && <path d={overlay.reach.lines} className="edge reach-path" />}
           {[...closed].map((e) => {
             const s = net.edgeShape[e];
             let d = `M${f(s[0])} ${f(s[1])}`;
@@ -334,16 +335,19 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
           const isFrom = i === from, isTo = i === to;
           const stop = overlay.markers.find((m) => m.node === i && m.kind === 'stop');
           const w = net.names[i].length * 6.6 + 12;
+          const time = overlay.reach?.times[i];
+          const eta = time == null || isFrom ? '' : !Number.isFinite(time) ? '–' : time > 99 ? '99+' : String(time);
           const kind = isTo ? 'to' : isFrom ? 'from' : stop ? 'stop' : 'plain';
           return (
             <g key={i}>
+            {overlay.reach?.inside.has(i) && <circle cx={sx} cy={sy} r="15" className="reach-ring" />}
             <g
               data-marker={i}
               ref={(el) => { if (el) markerRefs.current.set(i, el); else markerRefs.current.delete(i); }}
               className={`building building-${kind}`}
               role="button"
               tabIndex={0}
-              aria-label={`${net.names[i]}${isFrom ? ', start' : ''}${isTo ? ', destination' : ''}${stop ? `, stop ${stop.label}` : ''}. Press Enter for options.`}
+              aria-label={`${net.names[i]}${eta ? time === Infinity ? ', no path' : ', ' + time + ' min' : ''}${isFrom ? ', start' : ''}${isTo ? ', destination' : ''}${stop ? `, stop ${stop.label}` : ''}. Press Enter for options.`}
               aria-expanded={picked === i}
               onClick={() => openMarker(i)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openMarker(i); } }}
@@ -352,6 +356,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
               <rect x={sx - 14} y={sy - 14} width={28} height={28} className="building-hit" />
             </g>
             <g className={`building building-${kind}`} aria-hidden="true" style={{ pointerEvents: 'none' }}>
+              {eta && !isTo && <text x={sx} y={sy + 4} textAnchor="middle" className="reach-eta">{eta}</text>}
               {(isFrom || isTo || stop) && <text x={sx} y={sy + 4.5} textAnchor="middle" className="building-glyph" aria-hidden="true">{isFrom ? 'A' : isTo ? 'B' : stop!.label}</text>}
               {labelShown.has(String(i)) && <text x={sx} y={sy + 24} textAnchor="middle" aria-hidden="true" className={`building-label${isFrom || isTo ? ' is-strong' : ''}`} style={{ ['--w' as string]: `${w}px` }}>{net.names[i]}</text>}
             </g>
@@ -408,7 +413,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
         <p className="legend-note">Solid lines come from surveyed or mapped data. Dashed lines are simulated, so treat their distances as estimates.</p>
       </details>
 
-      {editClosures && <p className="map-banner" role="status">Click a path to close or reopen it.</p>}
+      {editClosures && <p className="map-banner" role="status">{overlay.reach ? 'Simulation · minutes' : 'Click a path to close or reopen it.'}</p>}
 
       {picked !== null && pickedPos && (
         <div

@@ -10,6 +10,18 @@ Try the default College Union Building → Pennsylvania Hall walk, then open **A
 
 Independent student project. The college has not endorsed or surveyed these routes.
 
+## [Explore a five-minute walk](https://ashutoshsitaula3.github.io/CampusFlow/?view=reach)
+
+Start at the College Union Building. With five minutes at 80 m/min, **11 of 17** other destinations are in range. Choose **Try biggest detour** and the model predicts the Dining Center walk changes from **3:38 to 5:01**. Select **Largest change** to compare the two paths. This is a hypothetical closure and the times are estimates.
+
+![Walking time rings and reachable path segments on the campus map](docs-assets/reach.png)
+
+The [Reach engine](web/src/engine/reach.ts) runs Dijkstra from one building and traces the part of each path reachable from either end. It keeps gaps in long edges and follows mapped bends. Changing the time slider reuses the distances. Closing a path recomputes them.
+
+For each eligible single closure, the simulator sums extra distance across all destinations, giving each one equal weight. It skips estimated building connectors, paths that cannot lie on a shortest route, and closures that disconnect a building. The [exhaustive test](web/tests/reach.test.ts) checks the result against every eligible edge. Automatic ranking is limited to graphs with at most 800 vertices and 800 edges. Manual closures work independently.
+
+## Route planner
+
 ![Route planner, light theme](docs-assets/route-light.png)
 
 | Dark theme | Algorithm lab |
@@ -92,7 +104,7 @@ cd web
 npm ci
 npm run dev        # development server
 npm run build      # typecheck + production build into web/dist
-npm test           # 210 unit and component tests (vitest)
+npm test           # 213 unit and component tests (vitest)
 ```
 
 Browser tests need a Chrome or Chromium:

@@ -524,3 +524,31 @@ input[type='file'].input { padding: 9px 10px; }
   .layout { display: block; }
   .panel-scroll { overflow: visible; }
 }
+
+/* Walking time simulation */
+.tabs { padding-inline: 3px; }
+.tab { flex: 1 0 auto; padding-inline: 6px; font-size: .94rem; }
+.reach-path { stroke: var(--ok); stroke-width: 5px; }
+.reach-ring { stroke: var(--ok); stroke-width: 3; fill: var(--paper); pointer-events: none; }
+.reach-sign { margin: 16px 0; background: var(--sign); color: var(--on-sign); border-radius: 6px; padding: 14px 18px; font-weight: 600; }
+.reach-top, .reach-actions, .reach-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reach-top strong { font: 700 2.35rem/1 var(--font-display); }
+.reach-top .btn { background: var(--on-sign); color: var(--sign); border-color: currentColor; }
+.reach-sign .range { accent-color: var(--on-sign); }
+.reach-sign .range:focus-visible { outline-color: var(--on-sign); }
+.reach-count { font: 700 1.3rem/1.25 var(--font-display); }
+.reach-meter { display: flex; gap: 3px; margin: 9px 0 16px; }
+.reach-meter i { flex: 1; height: 13px; background: var(--rule); border-radius: 2px; }
+.reach-meter .in { background: var(--ok); }
+.reach-meter .lost { background: repeating-linear-gradient(135deg,var(--bad) 0 3px, transparent 3px 5px); }
+.reach-actions { flex-wrap: wrap; margin-block: 12px; }
+.reach-row { font-weight: 600; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--rule); text-align: left; min-height: 48px; padding: 9px 6px; color: var(--ink); }
+.reach-row:is(:hover,[aria-pressed=true]) { background: var(--paper-2); box-shadow: inset 3px 0 var(--link); }
+.reach-row small { display: block; color: var(--ink-2); }
+.reach-row b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reach-row del { color: var(--bad); margin-right: 5px; }
+.reach summary { cursor: pointer; color: var(--link); font-weight: 600; padding: 10px 0; }
+@media (max-width: 430px) { .tab { padding-inline: 4px; font-size: .875rem; } }
+.reach-eta { font: 700 12px var(--font-display); fill: var(--ink); }
+.reach-link { border: 0; background: transparent; color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-align: left; padding: 6px 0; min-height: 44px; }
+.map-banner { pointer-events: none; }
