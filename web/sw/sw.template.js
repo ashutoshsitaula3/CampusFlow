@@ -5,7 +5,7 @@
  * Strategy
  *  - App shell and assets: cached at install, served cache-first. File names are content-hashed, so a
  *    new build has new names and a new cache; old caches are deleted on activate.
- *  - Published datasets (datasets/*.json): network-first, cached after a successful fetch, so a map that
+ *  - Additional datasets outside the build manifest: network-first, cached after a successful fetch, so a map that
  *    was opened once still opens offline.
  *  - Everything else (other origins, the legacy v1 app, non-GET requests) is left to the browser.
  */

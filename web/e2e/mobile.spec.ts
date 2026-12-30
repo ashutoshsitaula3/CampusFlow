@@ -19,7 +19,7 @@ test('phone layout: no sideways scrolling, map stays in view, controls are touch
 });
 
 test('phone: tapping a building opens its actions', async ({ page }) => {
-  await open(page);
+  await open(page, true);
   await page.getByRole('button', { name: /^Dining Center/ }).tap();
   await page.getByRole('button', { name: 'Go here' }).tap();
   await expect(page.getByRole('group', { name: /^Route to Dining Center/ })).toBeVisible();

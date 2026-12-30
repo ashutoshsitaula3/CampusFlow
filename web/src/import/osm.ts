@@ -213,6 +213,12 @@ export function convertOsm(data: OsmData, opt: ImportOptions): { dataset: Datase
     if (entry) entry.points.push(...candidates.map((c) => ({ lat: c.lat, lon: c.lon })));
     else byName.set(name.toLowerCase(), { name, tags: w.tags, points: candidates.map((c) => ({ lat: c.lat, lon: c.lon })) });
   }
+  // Some buildings (including Gettysburg's Science Center) are mapped as points.
+  for (const { tags, lat, lon } of data.nodes.values()) {
+    const name = (tags.name ?? tags['name:en'] ?? '').trim();
+    if (!tags.building || tags.building === 'no' || !name || byName.has(name.toLowerCase())) continue;
+    byName.set(name.toLowerCase(), { name, tags, points: [{ lat, lon }] });
+  }
   report.buildingsFound = byName.size;
   const vertices = [...nodes.values()];
   const usedIds = new Set<string>();

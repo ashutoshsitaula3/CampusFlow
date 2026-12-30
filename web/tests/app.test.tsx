@@ -79,7 +79,7 @@ describe('route planning', () => {
     await user.click(screen.getByRole('radio', { name: 'Never' }));
     await waitFor(() => expect(screen.queryByText(/uses 1 set of stairs/)).not.toBeInTheDocument());
     expect(metresOf(await sign())).toBeGreaterThan(direct);
-    expect(screen.getByText(/Step-free routes only/)).toBeInTheDocument();
+    expect(screen.getByText(/Exclude mapped stairs/)).toBeInTheDocument();
   });
 
   it('walking pace changes the time but not the distance', async () => {

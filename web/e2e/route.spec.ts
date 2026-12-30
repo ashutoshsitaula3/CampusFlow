@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { choose, metres, open, routeMidpoint } from './helpers';
 
 test('opens on an example route that is drawn on the map and labelled as simulated', async ({ page }) => {
-  await open(page);
+  await open(page, true);
   await expect(page.getByRole('group', { name: /^Route to Pennsylvania Hall/ })).toBeVisible();
   await expect(page.locator('.route-primary .route-line')).toHaveCount(1);
   await expect(page.locator('.titleblock-kind')).toContainText('Simulated data');
@@ -25,7 +25,7 @@ test('a keyboard-only user can pick a destination, then pick another from a map 
 });
 
 test('closing a path on the map reroutes, lists the closure, and reopening restores the route', async ({ page }) => {
-  await open(page);
+  await open(page, true);
   const before = await metres(page);
   await page.getByRole('button', { name: 'Edit closures on the map' }).click();
   await expect(page.locator('.map-banner')).toBeVisible();
@@ -40,7 +40,7 @@ test('closing a path on the map reroutes, lists the closure, and reopening resto
 });
 
 test('closures survive a reload', async ({ page }) => {
-  await open(page);
+  await open(page, true);
   await page.getByRole('button', { name: 'Edit closures on the map' }).click();
   await page.waitForTimeout(900);
   const p = await routeMidpoint(page);
@@ -53,7 +53,7 @@ test('closures survive a reload', async ({ page }) => {
 });
 
 test('map zoom buttons, wheel and keyboard change the scale; drag pans', async ({ page }) => {
-  await open(page);
+  await open(page, true);
   const scale = () => page.locator('.scalebar').getAttribute('aria-label');
   const first = await scale();
   await page.getByRole('button', { name: 'Zoom in' }).click();
@@ -74,7 +74,7 @@ test('map zoom buttons, wheel and keyboard change the scale; drag pans', async (
 });
 
 test('stairs setting changes the route between the library and Pennsylvania Hall', async ({ page }) => {
-  await open(page);
+  await open(page, true);
   await choose(page, 'From', 'musselman');
   await choose(page, 'To', 'pennsylvania');
   const direct = await metres(page);

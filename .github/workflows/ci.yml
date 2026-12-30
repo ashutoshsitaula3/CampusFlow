@@ -14,6 +14,10 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: Introductory graph regression
+        run: javac src/*.java && java -cp src CampusFlowTest
+      - name: Build original server image
+        run: docker build -t campusflow-v1 .
       - name: Java graph regression
         run: java backend/CampusFlowServer.java --test
       - name: Browser engine regression
@@ -72,3 +76,17 @@ jobs:
           path: |
             web/playwright-report
             web/test-results
+
+  service:
+    name: Routing service and PostGIS
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package, migrate and test the API
+        run: |
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export API_PASSWORD="$(openssl rand -hex 24)"
+          trap 'docker compose logs api; docker compose down -v' EXIT
+          docker compose up -d --build
+          bash service/smoke.sh

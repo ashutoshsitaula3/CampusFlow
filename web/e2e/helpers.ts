@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
-export async function open(page: Page) {
+export async function open(page: Page, schematic = false) {
+  if (schematic) await page.addInitScript(() => localStorage.setItem('campusflow.v2.dataset', JSON.stringify('gettysburg-schematic')));
   await page.goto('/');
   await expect(page.getByRole('group', { name: /^Route to / })).toBeVisible();
   await expect(page.locator('svg.map-svg')).toBeVisible();

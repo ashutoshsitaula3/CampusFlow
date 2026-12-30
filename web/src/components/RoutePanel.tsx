@@ -164,6 +164,7 @@ export function RoutePanel(p: Props) {
               {Object.entries(stats.bySource).map(([k, v]) => `${fmtPercent(v / stats.metres)} ${SOURCE_WORDS[k] ?? k}`).join(', ')}.
               {' '}{stats.verifiedFraction === 0 ? 'None of this route is surveyed, so treat the distance as an estimate.' : `${fmtPercent(stats.verifiedFraction)} is surveyed.`}
             </p>
+            {net.dataset.provenance === 'osm-import' && <p className="note note-warn">Stairs and accessible entrances may be missing from this map. A step-free route cannot be guaranteed.</p>}
             {stats.stairSegments > 0 && <p className="note note-warn">This route uses {plural(stats.stairSegments, 'set')} of stairs ({fmtMetres(stats.stairsMetres)}).</p>}
             {routes.length > 1 && (
               <fieldset className="options">
@@ -207,7 +208,7 @@ export function RoutePanel(p: Props) {
         <p id="stairs-help" className="note">
           {opts.stairs === 'allow' && 'Shortest route, stairs included.'}
           {opts.stairs === 'avoid' && `Stairs count as ${1 + STAIR_AVOID_PENALTY} times their length, so they are used only when the detour is much longer.`}
-          {opts.stairs === 'never' && 'Step-free routes only. If none exists you will see a message instead of a route. Stair data comes from the dataset; it is not a verified accessibility survey.'}
+          {opts.stairs === 'never' && 'Exclude mapped stairs. If none exists you will see a message instead of a route. Stair data comes from the dataset; it is not a verified accessibility survey.'}
         </p>
 
         <h3 className="h3">Closed paths</h3>

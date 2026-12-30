@@ -21,7 +21,7 @@ import { ErrorBoundary } from './Status';
 import { TabBar, TabPanel } from './Tabs';
 
 /** A starting route for first-time visitors of a bundled dataset, so the map opens on something real to look at. */
-const EXAMPLE_ROUTES: Record<string, [string, string]> = { 'gettysburg-schematic': ['cub', 'penn'] };
+const EXAMPLE_ROUTES: Record<string, [string, string]> = { 'gettysburg-osm': ['college-union-building', 'pennsylvania-hall'], 'gettysburg-schematic': ['cub', 'penn'] };
 
 const MAX_SAVED = 50;
 const MAX_HISTORY = 500;
@@ -182,7 +182,7 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
 
       <section className="map-pane" aria-label="Map">
         <MapView net={net} from={tab === 'schedule' ? null : from} to={tab === 'errands' || tab === 'schedule' ? null : to} overlay={overlay} closed={closedEdges} editClosures={editClosures} onToggleClosure={toggleClosure} actions={actions} userNode={userNode} />
-        {net.dataset.attribution && <p className="attribution">{net.dataset.attribution}</p>}
+        {net.dataset.attribution && <p className="attribution">{net.dataset.provenance === 'osm-import' ? <a style={{ color: 'inherit' }} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{net.dataset.attribution}</a> : net.dataset.attribution}</p>}
       </section>
     </main>
   );
