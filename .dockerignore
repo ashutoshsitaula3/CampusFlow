@@ -3,3 +3,7 @@
 node_modules
 out
 *.class
+.env
+web/node_modules
+web/dist
+service/target

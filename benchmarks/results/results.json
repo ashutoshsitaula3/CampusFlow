@@ -1,0 +1,71 @@
+{
+  "environment": {"java": "21.0.13.1", "vm": "OpenJDK 64-Bit Server VM", "os": "Linux amd64", "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "availableProcessors": 2, "maxHeapMb": 1536, "seed": 20260101, "queriesPerSet": 200, "rounds": 5, "date": "2026-12-19"},
+  "sizes": [
+    {
+      "requestedNodes": 1000, "nodes": 1000, "edges": 1527,
+      "graphArrayBytes": 94395, "graphRetainedHeapBytesApprox": 99496,
+      "generationMs": 8.729, "landmarkPreprocessing": {"landmarks": 16, "ms": 8.149, "bytes": 128000},
+      "querySets": {
+        "random": {
+          "dijkstra_lazy": {"label": "Dijkstra (PriorityQueue, lazy deletion)", "medianUs": 88.362, "p95Us": 218.458, "meanUs": 100.407, "meanExplored": 507.880, "meanRelaxed": 1560.685, "meanAllocKb": 19.213, "speedupVsDijkstra": 0.765, "wrongAnswers": 0, "queries": 200},
+          "dijkstra": {"label": "Dijkstra (indexed heap, decrease-key)", "medianUs": 67.598, "p95Us": 182.354, "meanUs": 76.557, "meanExplored": 507.880, "meanRelaxed": 1560.685, "meanAllocKb": 0.148, "speedupVsDijkstra": 1.000, "wrongAnswers": 0, "queries": 200},
+          "astar": {"label": "A* (haversine heuristic)", "medianUs": 35.154, "p95Us": 116.692, "meanUs": 43.846, "meanExplored": 182.980, "meanRelaxed": 570.175, "meanAllocKb": 0.179, "speedupVsDijkstra": 1.923, "wrongAnswers": 0, "queries": 200},
+          "bidirectional": {"label": "Bidirectional Dijkstra", "medianUs": 45.771, "p95Us": 102.360, "meanUs": 47.907, "meanExplored": 328.765, "meanRelaxed": 1021.365, "meanAllocKb": 0.148, "speedupVsDijkstra": 1.477, "wrongAnswers": 0, "queries": 200},
+          "alt": {"label": "ALT (A* + 16 landmarks)", "medianUs": 26.113, "p95Us": 74.496, "meanUs": 31.818, "meanExplored": 36.905, "meanRelaxed": 119.385, "meanAllocKb": 0.179, "speedupVsDijkstra": 2.589, "wrongAnswers": 0, "queries": 200}
+        },
+        "local": {
+          "dijkstra_lazy": {"label": "Dijkstra (PriorityQueue, lazy deletion)", "medianUs": 6.936, "p95Us": 41.255, "meanUs": 11.840, "meanExplored": 80.810, "meanRelaxed": 250.225, "meanAllocKb": 3.739, "speedupVsDijkstra": 0.678, "wrongAnswers": 0, "queries": 200},
+          "dijkstra": {"label": "Dijkstra (indexed heap, decrease-key)", "medianUs": 4.702, "p95Us": 26.002, "meanUs": 8.091, "meanExplored": 80.810, "meanRelaxed": 250.225, "meanAllocKb": 0.089, "speedupVsDijkstra": 1.000, "wrongAnswers": 0, "queries": 200},
+          "astar": {"label": "A* (haversine heuristic)", "medianUs": 6.865, "p95Us": 29.507, "meanUs": 10.573, "meanExplored": 19.745, "meanRelaxed": 60.630, "meanAllocKb": 0.120, "speedupVsDijkstra": 0.685, "wrongAnswers": 0, "queries": 200},
+          "bidirectional": {"label": "Bidirectional Dijkstra", "medianUs": 4.160, "p95Us": 21.536, "meanUs": 7.072, "meanExplored": 42.035, "meanRelaxed": 133.865, "meanAllocKb": 0.089, "speedupVsDijkstra": 1.130, "wrongAnswers": 0, "queries": 200},
+          "alt": {"label": "ALT (A* + 16 landmarks)", "medianUs": 6.687, "p95Us": 17.568, "meanUs": 8.165, "meanExplored": 9.150, "meanRelaxed": 27.480, "meanAllocKb": 0.120, "speedupVsDijkstra": 0.703, "wrongAnswers": 0, "queries": 200}
+        }
+      },
+      "featureTimings": {"queries": 30, "yenK5MeanMs": 3.790, "multiStop8ExactMeanMs": 1.237, "timeDependentMeanMs": 0.130}
+    },
+    {
+      "requestedNodes": 10000, "nodes": 10000, "edges": 15517,
+      "graphArrayBytes": 952065, "graphRetainedHeapBytesApprox": 952400,
+      "generationMs": 16.062, "landmarkPreprocessing": {"landmarks": 16, "ms": 26.091, "bytes": 1280000},
+      "querySets": {
+        "random": {
+          "dijkstra_lazy": {"label": "Dijkstra (PriorityQueue, lazy deletion)", "medianUs": 647.048, "p95Us": 1253.856, "meanUs": 633.588, "meanExplored": 4749.620, "meanRelaxed": 14782.320, "meanAllocKb": 169.494, "speedupVsDijkstra": 0.891, "wrongAnswers": 0, "queries": 200},
+          "dijkstra": {"label": "Dijkstra (indexed heap, decrease-key)", "medianUs": 576.424, "p95Us": 1206.263, "meanUs": 574.011, "meanExplored": 4749.620, "meanRelaxed": 14782.320, "meanAllocKb": 0.317, "speedupVsDijkstra": 1.000, "wrongAnswers": 0, "queries": 200},
+          "astar": {"label": "A* (haversine heuristic)", "medianUs": 327.451, "p95Us": 1188.037, "meanUs": 430.624, "meanExplored": 1604.740, "meanRelaxed": 5016.755, "meanAllocKb": 0.348, "speedupVsDijkstra": 1.760, "wrongAnswers": 0, "queries": 200},
+          "bidirectional": {"label": "Bidirectional Dijkstra", "medianUs": 507.353, "p95Us": 1170.082, "meanUs": 526.771, "meanExplored": 3200.615, "meanRelaxed": 9987.275, "meanAllocKb": 0.317, "speedupVsDijkstra": 1.136, "wrongAnswers": 0, "queries": 200},
+          "alt": {"label": "ALT (A* + 16 landmarks)", "medianUs": 67.860, "p95Us": 231.288, "meanUs": 88.310, "meanExplored": 205.450, "meanRelaxed": 666.310, "meanAllocKb": 0.348, "speedupVsDijkstra": 8.494, "wrongAnswers": 0, "queries": 200}
+        },
+        "local": {
+          "dijkstra_lazy": {"label": "Dijkstra (PriorityQueue, lazy deletion)", "medianUs": 11.534, "p95Us": 60.413, "meanUs": 20.154, "meanExplored": 129.285, "meanRelaxed": 403.110, "meanAllocKb": 5.799, "speedupVsDijkstra": 0.813, "wrongAnswers": 0, "queries": 200},
+          "dijkstra": {"label": "Dijkstra (indexed heap, decrease-key)", "medianUs": 9.380, "p95Us": 47.183, "meanUs": 15.600, "meanExplored": 129.285, "meanRelaxed": 403.110, "meanAllocKb": 0.093, "speedupVsDijkstra": 1.000, "wrongAnswers": 0, "queries": 200},
+          "astar": {"label": "A* (haversine heuristic)", "medianUs": 4.406, "p95Us": 21.405, "meanUs": 7.000, "meanExplored": 27.675, "meanRelaxed": 85.400, "meanAllocKb": 0.124, "speedupVsDijkstra": 2.129, "wrongAnswers": 0, "queries": 200},
+          "bidirectional": {"label": "Bidirectional Dijkstra", "medianUs": 5.346, "p95Us": 27.744, "meanUs": 8.661, "meanExplored": 62.525, "meanRelaxed": 199.645, "meanAllocKb": 0.093, "speedupVsDijkstra": 1.755, "wrongAnswers": 0, "queries": 200},
+          "alt": {"label": "ALT (A* + 16 landmarks)", "medianUs": 4.900, "p95Us": 13.513, "meanUs": 6.047, "meanExplored": 10.865, "meanRelaxed": 32.925, "meanAllocKb": 0.124, "speedupVsDijkstra": 1.914, "wrongAnswers": 0, "queries": 200}
+        }
+      },
+      "featureTimings": {"queries": 30, "yenK5MeanMs": 59.449, "multiStop8ExactMeanMs": 9.620, "timeDependentMeanMs": 0.735}
+    },
+    {
+      "requestedNodes": 100000, "nodes": 100000, "edges": 156440,
+      "graphArrayBytes": 9562524, "graphRetainedHeapBytesApprox": 14188184,
+      "generationMs": 173.868, "landmarkPreprocessing": {"landmarks": 16, "ms": 298.661, "bytes": 12800000},
+      "querySets": {
+        "random": {
+          "dijkstra_lazy": {"label": "Dijkstra (PriorityQueue, lazy deletion)", "medianUs": 15214.580, "p95Us": 28108.260, "meanUs": 15147.031, "meanExplored": 56768.310, "meanRelaxed": 177824.170, "meanAllocKb": 1985.206, "speedupVsDijkstra": 0.862, "wrongAnswers": 0, "queries": 100},
+          "dijkstra": {"label": "Dijkstra (indexed heap, decrease-key)", "medianUs": 13116.245, "p95Us": 21897.716, "meanUs": 12572.425, "meanExplored": 56768.310, "meanRelaxed": 177824.170, "meanAllocKb": 0.944, "speedupVsDijkstra": 1.000, "wrongAnswers": 0, "queries": 100},
+          "astar": {"label": "A* (haversine heuristic)", "medianUs": 5028.837, "p95Us": 16993.783, "meanUs": 6630.846, "meanExplored": 19227.800, "meanRelaxed": 60341.230, "meanAllocKb": 0.975, "speedupVsDijkstra": 2.608, "wrongAnswers": 0, "queries": 100},
+          "bidirectional": {"label": "Bidirectional Dijkstra", "medianUs": 8382.101, "p95Us": 17481.869, "meanUs": 8894.208, "meanExplored": 38293.680, "meanRelaxed": 120042.810, "meanAllocKb": 0.944, "speedupVsDijkstra": 1.565, "wrongAnswers": 0, "queries": 100},
+          "alt": {"label": "ALT (A* + 16 landmarks)", "medianUs": 791.858, "p95Us": 3069.953, "meanUs": 1095.007, "meanExplored": 2176.790, "meanRelaxed": 6961.320, "meanAllocKb": 0.975, "speedupVsDijkstra": 16.564, "wrongAnswers": 0, "queries": 100}
+        },
+        "local": {
+          "dijkstra_lazy": {"label": "Dijkstra (PriorityQueue, lazy deletion)", "medianUs": 14.414, "p95Us": 76.424, "meanUs": 22.136, "meanExplored": 153.130, "meanRelaxed": 483.190, "meanAllocKb": 6.759, "speedupVsDijkstra": 0.814, "wrongAnswers": 0, "queries": 100},
+          "dijkstra": {"label": "Dijkstra (indexed heap, decrease-key)", "medianUs": 11.736, "p95Us": 60.316, "meanUs": 17.464, "meanExplored": 153.130, "meanRelaxed": 483.190, "meanAllocKb": 0.094, "speedupVsDijkstra": 1.000, "wrongAnswers": 0, "queries": 100},
+          "astar": {"label": "A* (haversine heuristic)", "medianUs": 4.259, "p95Us": 22.067, "meanUs": 5.569, "meanExplored": 30.000, "meanRelaxed": 93.760, "meanAllocKb": 0.125, "speedupVsDijkstra": 2.756, "wrongAnswers": 0, "queries": 100},
+          "bidirectional": {"label": "Bidirectional Dijkstra", "medianUs": 7.009, "p95Us": 33.523, "meanUs": 11.457, "meanExplored": 71.320, "meanRelaxed": 229.610, "meanAllocKb": 0.094, "speedupVsDijkstra": 1.674, "wrongAnswers": 0, "queries": 100},
+          "alt": {"label": "ALT (A* + 16 landmarks)", "medianUs": 3.965, "p95Us": 13.445, "meanUs": 4.831, "meanExplored": 11.600, "meanRelaxed": 35.440, "meanAllocKb": 0.125, "speedupVsDijkstra": 2.960, "wrongAnswers": 0, "queries": 100}
+        }
+      },
+      "featureTimings": {"queries": 10, "yenK5MeanMs": 3730.597, "multiStop8ExactMeanMs": 172.675, "timeDependentMeanMs": 14.681}
+    }
+  ]
+}

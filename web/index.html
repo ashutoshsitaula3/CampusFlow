@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CampusFlow: campus walking routes and class-change planner</title>
+    <meta name="description" content="Find walking routes between campus buildings, plan errands in the shortest order, and check whether you have time between classes. Data sources are labelled on every route." />
+    <meta name="theme-color" content="#e3e9e1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1822" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Set the theme before first paint so a dark-theme visitor never sees a light flash.
+      try {
+        var t = JSON.parse(localStorage.getItem('campusflow.v2.theme'));
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript><p style="padding:24px;font:16px system-ui">CampusFlow needs JavaScript to draw the map and calculate routes. The previous version, which also needs JavaScript, is available under /v1/.</p></noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

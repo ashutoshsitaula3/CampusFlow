@@ -2,120 +2,176 @@
 
 [![CampusFlow CI](https://github.com/ashutoshsitaula3/CampusFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ashutoshsitaula3/CampusFlow/actions/workflows/ci.yml)
 
-**[Launch the live demo →](https://ashutoshsitaula3.github.io/CampusFlow/)** · [Source code](https://github.com/ashutoshsitaula3/CampusFlow)
+[**Open the planner**](https://ashutoshsitaula3.github.io/CampusFlow/) · [Campus dataset](web/public/datasets/gettysburg-osm.json) · [Developer guide](docs/HANDOFF.md)
 
-**Campus route planning, schedule-aware navigation, and shortest-path exploration.**
+Can you make it from Hanson Hall to the Science Center before class? CampusFlow plans walks between 18 Gettysburg College destinations, checks class schedules for tight transitions and lets you step through the algorithms behind each route.
 
-CampusFlow is an independent engineering prototype inspired by Gettysburg College. It models a campus as a weighted, undirected graph and makes routing decisions visible: choose a start and destination, adjust walking pace and path constraints, compare Dijkstra versus A*, and build a day of timed stops.
+Try the default College Union Building → Pennsylvania Hall walk, then open **Algorithms** and compare the search area for Dijkstra and A*. Under **Schedule**, import an iCalendar file or add two classes. The planner estimates when to leave at your walking pace.
 
-## Features
+Independent student project. The college has not endorsed or surveyed these routes.
 
-| Feature | Implementation |
-| --- | --- |
-| Interactive route planner | Responsive campus schematic with 14 named destinations, 10 junctions and 37 undirected edges |
-| Shortest-path routing | Priority-queue Dijkstra and A* using an admissible Euclidean heuristic |
-| Dynamic constraints | Simulated stair avoidance and an illustrative path closure |
-| Day planner | Sorted class or appointment stops, inferred walk durations and five-minute departure buffer |
-| Algorithm lab | Shortest distance and expanded-node counts for both searches |
-| Java REST API | Dependency-free Java 21 HTTP server with route, comparison and health endpoints |
-| Static demo | Browser-side graph engine with the same dataset; works without a server |
-| Persistence | On-device local storage for scheduled stops; no remote user data |
-| Quality | Java and JavaScript regression suites plus HTTP integration tests |
+![Route planner, light theme](docs-assets/route-light.png)
 
-> **Dataset scope:** The locations are named after actual campus buildings. The schematic, edge distances, stairs, closures, and estimated walking times are synthetic and unverified. It is not a GPS navigation or accessibility service, and is not affiliated with Gettysburg College.
+| Dark theme | Algorithm lab |
+|---|---|
+| ![Route planner, dark theme](docs-assets/route-dark.png) | ![Stepping through A*](docs-assets/algorithms.png) |
 
-## Example: Hanson Hall → Science Center
+## What is in this repository
 
-In the browser demo, Dijkstra and A* both find a modeled 394 m route. Dijkstra expands 20 nodes; A* expands 6 (70% fewer on this specific example). This is a search-effort comparison, not a universal performance or real-world travel claim.
+| Part | Where | State |
+|---|---|---|
+| React and TypeScript planner | `web/` | Offline PWA with route comparison, errands, weekly schedules and an algorithm visualizer |
+| Java 21 algorithms | `core/`, `benchmarks/` | Dependency-free graph library and reproducible benchmarks |
+| Optional Spring Boot API | `service/`, `compose.yaml` | Java routing and indexed PostGIS proximity search with Flyway migrations |
+| Original planner | `docs/`, `backend/` | [Version 1](https://ashutoshsitaula3.github.io/CampusFlow/v1/) and its Java HTTP server |
 
-## Quick start
+## Map coverage and privacy
 
-### Full-stack mode (recommended)
+The default graph has **260 nodes and 332 edges**. It includes 314 pedestrian path segments from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and 18 estimated building connections. The geographic database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The Data tab lets you download the dataset or switch to the 24-node simulated graph.
 
-Requires Java 21+ and a modern browser. No external Java dependencies.
+Building links use a mapped entrance or representative point and a nearby graph vertex. They can cross obstacles. **No paths have been surveyed by this project.** Stair and wheelchair tags are missing in this extract. A route with no mapped stairs may still have steps. Congestion estimates use a time-of-day model.
 
-```bash
-git clone https://github.com/ashutoshsitaula3/CampusFlow.git
-cd CampusFlow
-java backend/CampusFlowServer.java
-```
+Routes, schedules, favourites and history stay in the browser. Location is optional and used on the device to suggest a starting building. Clearing site storage removes saved plans. The public planner never needs the optional API.
 
-Open <http://127.0.0.1:8080>. The interface detects and uses the Java API automatically.
+## Algorithms (`core/`, mirrored in `web/src/engine/`)
 
-### Static demo
+| Algorithm | Notes |
+|---|---|
+| Dijkstra | Two variants: `java.util.PriorityQueue` with lazy deletion, and an indexed binary heap with decrease-key |
+| A* | Haversine lower bound scaled per cost vector. Edge lengths are checked at build time to be at least the straight-line distance, so the heuristic stays admissible |
+| Bidirectional Dijkstra | Stops when the two frontiers' top keys sum to at least the best meeting cost |
+| ALT | A* with landmark lower bounds (16 landmarks, preprocessed once per graph) |
+| K shortest paths | Yen's algorithm (loopless) |
+| Multi-stop | Held-Karp dynamic programming, exact up to 12 stops; 2-opt local search beyond that (not guaranteed optimal) |
+| Time-dependent | Earliest-arrival Dijkstra with a FIFO check on the cost functions |
+| Multi-objective | Weighted-sum sweep. It finds only the supported points of the Pareto front, not the whole front |
 
-Serve the `docs/` directory from any static host, or from the repository root:
+Graphs are stored in compressed sparse row (CSR) arrays. Correctness is tested against independent oracles: Floyd-Warshall for distances, brute force for multi-stop. The web engine is checked against golden fixtures generated by the Java core, and CI fails if the fixtures drift.
 
-```bash
-python3 -m http.server 8000 --directory docs
-```
+## Benchmarks
 
-Open <http://127.0.0.1:8000>. The browser performs routing locally. The [public GitHub Pages demo](https://ashutoshsitaula3.github.io/CampusFlow/) serves this directory directly; the Java server is not deployed there.
+Measured, not estimated. Reproduce with `core/run-benchmark.sh`; raw output is in [`benchmarks/results/`](benchmarks/results) (`results.json`, `results.md`, and a second run, `results.rerun.json`).
 
-### Container
+![Median query time and settled nodes](benchmarks/results/benchmark.svg)
 
-```bash
-docker build -t campusflow .
-docker run --rm -p 127.0.0.1:8080:8080 campusflow
-```
+Random source/target pairs on seeded synthetic street-like graphs (seed 20260101), measured 2026-12-19 on a 2-vCPU Xeon at 2.1 GHz, Java 21.0.13.1, 1536 MB heap. 200 queries per set (100 at 100,000 nodes), 5 rounds.
 
-## Architecture
+| Nodes | Algorithm | Median µs | Settled (mean) | Wrong answers |
+|--:|---|--:|--:|--:|
+| 1,000 | Dijkstra, lazy PQ | 88.4 | 508 | 0/200 |
+| 1,000 | Dijkstra, indexed heap | 67.6 | 508 | 0/200 |
+| 1,000 | A* | 35.2 | 183 | 0/200 |
+| 1,000 | Bidirectional | 45.8 | 329 | 0/200 |
+| 1,000 | ALT | 26.1 | 37 | 0/200 |
+| 10,000 | Dijkstra, lazy PQ | 647.0 | 4,750 | 0/200 |
+| 10,000 | Dijkstra, indexed heap | 576.4 | 4,750 | 0/200 |
+| 10,000 | A* | 327.5 | 1,605 | 0/200 |
+| 10,000 | Bidirectional | 507.4 | 3,201 | 0/200 |
+| 10,000 | ALT | 67.9 | 205 | 0/200 |
+| 100,000 | Dijkstra, lazy PQ | 15,214.6 | 56,768 | 0/100 |
+| 100,000 | Dijkstra, indexed heap | 13,116.2 | 56,768 | 0/100 |
+| 100,000 | A* | 5,028.8 | 19,228 | 0/100 |
+| 100,000 | Bidirectional | 8,382.1 | 38,294 | 0/100 |
+| 100,000 | ALT | 791.9 | 2,177 | 0/100 |
 
-```mermaid
-flowchart LR
-    UI["Campus planner UI"] --> Local["Browser routing engine"]
-    UI --> API["Java HTTP API"]
-    API --> Java["Java routing engine"]
-    Local --> Data["Shared campus graph CSV"]
-    Java --> Data
-    UI --> Storage["Local schedule storage"]
-```
+ALT preprocessing with 16 landmarks took 8 ms, 26 ms and 299 ms at the three sizes, and holds 0.1, 1.3 and 12.8 MB. `results.md` also lists p95 latency, allocation per query, local-pair queries and feature timings.
 
-- [Architecture and algorithm design](docs/ARCHITECTURE.md)
-- [Dataset provenance and limitations](docs/DATA.md)
-- [Developer guide and interview practice](docs/DEVELOPMENT.md)
+How to read these numbers:
 
-### API examples
+- They come from generated graphs. They say nothing about how a real campus graph would behave.
+- The VM is shared. Microsecond-scale timings varied by up to about 2x between the two runs, so compare ratios and settled-node counts rather than single timings.
+- Speed-ups are not universal. On short "local" queries at 1,000 nodes, A* and ALT were slower than Dijkstra (0.68x and 0.70x), because heuristic overhead outweighs the saved work. Both tables are in `results.md`.
+- Yen's algorithm with k=5 averaged 3.7 s per query at 100,000 nodes (spur searches use plain Dijkstra), so it is not interactive on graphs that large.
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /api/health` | Service and graph status |
-| `GET /api/route?start=hanson&end=science&algorithm=astar` | Shortest route |
-| `GET /api/compare?start=hanson&end=science` | Compare A* and Dijkstra |
+## Web app
 
-Optional query parameters: `speed` (30–150 m/min), `avoidStairs` (true/false), and `closed` (comma-separated edge keys, e.g. `j2:j5`). Invalid routes return HTTP 400; unreachable routes return a valid result with `found: false`.
-
-## Testing
-
-Requires Java 21+ and Node.js 20+.
+Requires Node 20+ (CI uses 22).
 
 ```bash
-java backend/CampusFlowServer.java --test
+cd web
+npm ci
+npm run dev        # development server
+npm run build      # typecheck + production build into web/dist
+npm test           # 210 unit and component tests (vitest)
+```
+
+Browser tests need a Chrome or Chromium:
+
+```bash
+npx playwright install chromium
+npx playwright test                     # normal setup
+PW_CHANNEL=chrome npx playwright test    # use an installed Chrome instead
+```
+
+They cover route planning, the schedule, offline reload, a mobile viewport, and axe accessibility scans of every tab in both themes (0 violations at the time of writing). A separate test checks WCAG contrast for 79 colour pairs across both themes.
+
+Features: a searchable, keyboard-operable map with zoom and pan; route cards with an A/B swap and stairs preference (allow, avoid, never); closed-path marking; errands ordering; a weekly schedule with `.ics` import, conflict and insufficient-time detection, and departure times; saved places and history; optional reminders; a step-through view of Dijkstra, A* and bidirectional search; and import of your own datasets.
+
+### Refresh the campus map
+
+From `web/`, run the following commands. The export changes over time. Inspect any changes to connectivity, buildings and reference distances before committing a refresh.
+
+```bash
+curl -fL 'https://api.openstreetmap.org/api/0.6/map?bbox=-77.242,39.831,-77.231,39.841' -o /tmp/gettysburg.osm
+node --import tsx scripts/campus.ts /tmp/gettysburg.osm
 npm test
-# Start Java server in a separate terminal, then:
-npm run test:api
 ```
 
-The Java and JavaScript regression suites each compare route outcomes for 24 × 24 ordered node pairs under both stairs settings (1,152 comparisons per engine). Additional cases check unreachable routes, route reconstruction, input rejection, closure constraints and schedule calculations. HTTP integration tests verify responses and Java/browser cost agreement.
+The script clips paths at the campus boundary and includes only footways, pedestrian ways, paths and steps. For another area, use the Data tab to import an OSM file for the current session.
 
-## Project layout
+## Optional local API
 
-```text
-backend/                 Java route engine and HTTP server
-docs/                    Static web dashboard and technical notes
-docs/data/campus.csv     Shared graph model
-tests/                   Node.js unit and API integration tests
-src/                     Original command-line prototype (v0.1)
-.github/workflows/       Automated CI configuration
+Docker Compose starts PostgreSQL with PostGIS and a Spring Boot service bound to loopback. Use the same database password when restarting an existing volume. Store generated credentials privately and keep them out of Git.
+
+```bash
+# From the repository root, on first setup
+export DB_PASSWORD="$(openssl rand -hex 24)"
+export API_PASSWORD="$(openssl rand -hex 24)"
+docker compose up --build -d
+# Once the API has started
+curl -u "planner:$API_PASSWORD" 'http://127.0.0.1:8081/api/route?from=college-union-building&to=pennsylvania-hall'
+curl -u "planner:$API_PASSWORD" 'http://127.0.0.1:8081/api/nearby?lat=39.8349268&lon=-77.2368843'
+bash service/smoke.sh  # requires curl and jq
+docker compose down
 ```
 
-## Next milestones
+The first endpoint runs A* on the same graph as the browser. The second returns up to five destinations within 400 m, sorted by straight-line distance. Both require HTTP Basic authentication. Use this setup locally. A public deployment would need TLS, access controls and abuse protection.
 
-- Survey public pedestrian paths, surface types and distances; document verification dates.
-- Import a geo-referenced pedestrian network with appropriate data attribution.
-- Define proper accessibility parameters with campus accessibility staff.
-- Add robust schedule conflict handling, optional calendar import and independently tested persistence.
-- Benchmark search on much larger generated graphs; evaluate latency and memory.
-- Deploy the Java service separately from the static frontend with monitoring and rate limits.
+## Legacy v1 app and server
 
-CampusFlow prioritizes testable routing logic and transparent data assumptions over an inaccurate claim of real-world turn-by-turn navigation.
+```bash
+java backend/CampusFlowServer.java            # http://127.0.0.1:8080
+java backend/CampusFlowServer.java --test     # graph regression
+npm test && npm run test:api                  # engine and HTTP tests (start the server first for test:api)
+python3 -m http.server 8000 --directory docs  # static only
+docker build -t campusflow . && docker run --rm -p 127.0.0.1:8080:8080 campusflow
+```
+
+The root Dockerfile packages v1. Compose builds the current API using `service/Dockerfile`.
+
+## Java core
+
+```bash
+core/run-tests.sh                        # 17 tests
+core/run-benchmark.sh                    # rewrites benchmarks/results/
+python3 benchmarks/plot.py               # redraws the chart from results.json
+```
+
+## Deployment
+
+GitHub Actions runs the Java, TypeScript, browser and API tests, checks shared fixtures and builds both Docker images. The Pages workflow publishes the web build at the site root and keeps the original app at `/v1/`. To deploy a fork, set the Pages source to GitHub Actions.
+
+## Engineering decisions
+
+- **Plain-JDK core instead of a framework.** It builds and tests anywhere with a JDK, which is how every Java claim here was verified. The cost is no dependency injection, ORM or web layer; those belong in a separate service.
+- **Same algorithms in TypeScript and Java.** The browser needs routing offline and with no server. Java fixtures pin the two implementations to the same answers.
+- **Offline-first.** Routing, schedules and storage run in the browser, so there is no account system and no server-side user data. The price is that nothing syncs between devices.
+- **Provenance on every edge.** A mixed dataset can never be mistaken for a verified one.
+- **Weighted-sum preferences.** Stairs "avoid" is a cost multiplier and "never" removes the edges. Simple and explainable, but it cannot find non-convex trade-offs.
+- **SVG map.** The browser draws the path geometry directly from the bundled data, so the map stays usable offline without a tile service.
+
+## Contributing
+
+Open an issue before large changes. Keep each change small, add or update tests, and run `npx tsc --noEmit`, `npx vitest run`, `core/run-tests.sh` and the Playwright suite before pushing. Do not commit credentials, and do not label data as verified unless it was surveyed.
+
+Further notes: [architecture](docs/ARCHITECTURE.md), [dataset provenance](docs/DATA.md), [developer guide](docs/DEVELOPMENT.md) (these describe the v1 app).
