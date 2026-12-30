@@ -113,3 +113,14 @@ test('the algorithm lab replays a search and ends on the same route', async ({ p
   await expect(page.getByText(/^Finished\./)).toBeVisible();
   await expect(page.locator('.route-primary .route-line')).toHaveCount(1);
 });
+
+test('location is requested on demand and selects the nearest mapped building', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 39.8349268, longitude: -77.2368843 });
+  await open(page);
+  const start = page.getByRole('combobox', { name: 'From' });
+  await expect(start).toHaveValue('College Union Building');
+  await page.getByRole('button', { name: 'Use my location as the start' }).click();
+  await expect(start).toHaveValue('Science Center');
+  await expect(page.getByRole('group', { name: /^Route to Pennsylvania Hall/ })).toBeVisible();
+});

@@ -2,7 +2,13 @@
 
 [![CampusFlow CI](https://github.com/ashutoshsitaula3/CampusFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ashutoshsitaula3/CampusFlow/actions/workflows/ci.yml)
 
-Campus route planning, schedule-aware navigation and a shortest-path laboratory. Independent project inspired by Gettysburg College; not affiliated with the college.
+[**Open the planner**](https://ashutoshsitaula3.github.io/CampusFlow/) · [Campus dataset](web/public/datasets/gettysburg-osm.json) · [Developer guide](docs/HANDOFF.md)
+
+Can you make it from Hanson Hall to the Science Center before class? CampusFlow plans walks between 18 Gettysburg College destinations, checks class schedules for tight transitions and lets you step through the algorithms behind each route.
+
+Try the default College Union Building → Pennsylvania Hall walk, then open **Algorithms** and compare the search area for Dijkstra and A*. Under **Schedule**, import an iCalendar file or add two classes. The planner estimates when to leave at your walking pace.
+
+Independent student project. The college has not endorsed or surveyed these routes.
 
 ![Route planner, light theme](docs-assets/route-light.png)
 
@@ -14,25 +20,18 @@ Campus route planning, schedule-aware navigation and a shortest-path laboratory.
 
 | Part | Where | State |
 |---|---|---|
-| React + TypeScript planner (routing, errands, weekly schedule, algorithm lab, data import) | `web/` | New on this branch. Works offline as a PWA. |
-| Java 21 algorithm core with benchmarks | `core/`, `benchmarks/` | New on this branch. JDK only, no dependencies. |
-| Original v1 app (vanilla JS, canvas) and its dependency-free Java HTTP server | `docs/`, `backend/` | Unchanged. Still what GitHub Pages serves until the Pages source is switched (see Deployment). |
+| React and TypeScript planner | `web/` | Offline PWA with route comparison, errands, weekly schedules and an algorithm visualizer |
+| Java 21 algorithms | `core/`, `benchmarks/` | Dependency-free graph library and reproducible benchmarks |
+| Optional Spring Boot API | `service/`, `compose.yaml` | Java routing and indexed PostGIS proximity search with Flyway migrations |
+| Original planner | `docs/`, `backend/` | [Version 1](https://ashutoshsitaula3.github.io/CampusFlow/v1/) and its Java HTTP server |
 
-### What is **not** implemented
+## Map coverage and privacy
 
-Several items from the original plan are absent. This list is here so nobody has to guess.
+The default graph has **260 nodes and 332 edges**. It includes 314 pedestrian path segments from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and 18 estimated building connections. The geographic database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The Data tab lets you download the dataset or switch to the 24-node simulated graph.
 
-- **No Spring Boot, PostgreSQL/PostGIS, Redis, authentication, accounts or rate limiting.** The build environment used for this work could not reach Maven Central, so a Spring Boot service could not be compiled or tested. Untested code was not committed. Schedules, favourites and history live in the browser's `localStorage`, on that device only.
-- **No JUnit, Mockito or Testcontainers.** The Java core is tested by a plain-JDK test runner (`core/run-tests.sh`), for the same reason.
-- **No real Gettysburg map data.** The built-in dataset is still the original schematic: 24 nodes, 37 edges, positions invented at 0.65 m per pixel. An OpenStreetMap importer exists and is tested, but only against a small synthetic fixture, because no OSM export of the campus was available. No data in this repository was surveyed.
-- **No weather-aware routing, GPS, multi-campus support or public backend deployment.**
-- **Congestion is a model, not a measurement.** It is a hand-written time-of-day profile used to demonstrate time-dependent routing.
+Building links use a mapped entrance or representative point and a nearby graph vertex. They can cross obstacles. **No paths have been surveyed by this project.** Stair and wheelchair tags are missing in this extract. A route with no mapped stairs may still have steps. Congestion estimates use a time-of-day model.
 
-How to unlock these is listed under [Next steps](#next-steps).
-
-## Data provenance
-
-Every edge carries a `source` of `simulated`, `osm`, `derived` or `surveyed`. Only `surveyed` is shown as verified. The map draws each class differently (solid thick, thin solid, dotted, dashed), and the header always names the active dataset and its provenance. The built-in dataset is entirely `simulated`.
+Routes, schedules, favourites and history stay in the browser. Location is optional and used on the device to suggest a starting building. Clearing site storage removes saved plans. The public planner never needs the optional API.
 
 ## Algorithms (`core/`, mirrored in `web/src/engine/`)
 
@@ -93,13 +92,14 @@ cd web
 npm ci
 npm run dev        # development server
 npm run build      # typecheck + production build into web/dist
-npm test           # 208 unit and component tests (vitest)
+npm test           # 210 unit and component tests (vitest)
 ```
 
 Browser tests need a Chrome or Chromium:
 
 ```bash
-npx playwright install chromium          # normal setup
+npx playwright install chromium
+npx playwright test                     # normal setup
 PW_CHANNEL=chrome npx playwright test    # use an installed Chrome instead
 ```
 
@@ -107,18 +107,35 @@ They cover route planning, the schedule, offline reload, a mobile viewport, and 
 
 Features: a searchable, keyboard-operable map with zoom and pan; route cards with an A/B swap and stairs preference (allow, avoid, never); closed-path marking; errands ordering; a weekly schedule with `.ics` import, conflict and insufficient-time detection, and departure times; saved places and history; optional reminders; a step-through view of Dijkstra, A* and bidirectional search; and import of your own datasets.
 
-### Using real campus data
+### Refresh the campus map
 
-1. In [Overpass turbo](https://overpass-turbo.eu/), query walkable ways and named buildings inside `{{bbox}}` and export the OSM XML (or JSON).
-2. Run the importer:
-   ```bash
-   cd web
-   npx tsx scripts/import-osm.ts campus.osm --id gettysburg-osm --title "Gettysburg (OSM)" --out public/datasets
-   ```
-   It splits ways at intersections, snaps named buildings to the nearest path vertex through `derived` connectors (120 m limit), keeps the largest connected component, and reports everything it dropped.
-3. List the result in `web/public/datasets/index.json`. Imported edges are labelled `osm`, and OpenStreetMap's ODbL attribution applies to anything you publish.
+From `web/`, run the following commands. The export changes over time. Inspect any changes to connectivity, buildings and reference distances before committing a refresh.
 
-You can also import a dataset in the browser from the Data tab; it stays in memory only.
+```bash
+curl -fL 'https://api.openstreetmap.org/api/0.6/map?bbox=-77.242,39.831,-77.231,39.841' -o /tmp/gettysburg.osm
+node --import tsx scripts/campus.ts /tmp/gettysburg.osm
+npm test
+```
+
+The script clips paths at the campus boundary and includes only footways, pedestrian ways, paths and steps. For another area, use the Data tab to import an OSM file for the current session.
+
+## Optional local API
+
+Docker Compose starts PostgreSQL with PostGIS and a Spring Boot service bound to loopback. Use the same database password when restarting an existing volume. Store generated credentials privately and keep them out of Git.
+
+```bash
+# From the repository root, on first setup
+export DB_PASSWORD="$(openssl rand -hex 24)"
+export API_PASSWORD="$(openssl rand -hex 24)"
+docker compose up --build -d
+# Once the API has started
+curl -u "planner:$API_PASSWORD" 'http://127.0.0.1:8081/api/route?from=college-union-building&to=pennsylvania-hall'
+curl -u "planner:$API_PASSWORD" 'http://127.0.0.1:8081/api/nearby?lat=39.8349268&lon=-77.2368843'
+bash service/smoke.sh  # requires curl and jq
+docker compose down
+```
+
+The first endpoint runs A* on the same graph as the browser. The second returns up to five destinations within 400 m, sorted by straight-line distance. Both require HTTP Basic authentication. Use this setup locally. A public deployment would need TLS, access controls and abuse protection.
 
 ## Legacy v1 app and server
 
@@ -130,7 +147,7 @@ python3 -m http.server 8000 --directory docs  # static only
 docker build -t campusflow . && docker run --rm -p 127.0.0.1:8080:8080 campusflow
 ```
 
-The Docker image still packages this legacy server and app; it was not changed, because the image could not be built in the environment used for this work.
+The root Dockerfile packages v1. Compose builds the current API using `service/Dockerfile`.
 
 ## Java core
 
@@ -142,9 +159,7 @@ python3 benchmarks/plot.py               # redraws the chart from results.json
 
 ## Deployment
 
-CI (`.github/workflows/ci.yml`) runs the legacy suites, the Java core tests, a golden-fixture drift check, then web typecheck, unit tests, build and Playwright.
-
-`.github/workflows/pages.yml` publishes the React app at the site root and the original app at `/v1/`. **It takes effect only after you set Settings → Pages → Source to "GitHub Actions".** Until then Pages keeps serving `docs/`, i.e. the original app, so the live site keeps working. The workflows themselves have not been run on GitHub yet.
+GitHub Actions runs the Java, TypeScript, browser and API tests, checks shared fixtures and builds both Docker images. The Pages workflow publishes the web build at the site root and keeps the original app at `/v1/`. To deploy a fork, set the Pages source to GitHub Actions.
 
 ## Engineering decisions
 
@@ -153,14 +168,7 @@ CI (`.github/workflows/ci.yml`) runs the legacy suites, the Java core tests, a g
 - **Offline-first.** Routing, schedules and storage run in the browser, so there is no account system and no server-side user data. The price is that nothing syncs between devices.
 - **Provenance on every edge.** A mixed dataset can never be mistaken for a verified one.
 - **Weighted-sum preferences.** Stairs "avoid" is a cost multiplier and "never" removes the edges. Simple and explainable, but it cannot find non-convex trade-offs.
-- **Hand-built SVG map, no tile layer.** There are no tiles to license or load, and the app works offline. A real-map version needs MapLibre or Leaflet plus the OSM data above.
-
-## Next steps
-
-1. Provide an OSM export (or survey data) for the campus and run the importer; then verify a sample of paths on foot and mark those edges `surveyed`.
-2. Allow Maven Central (or build somewhere that can reach it) to add a Spring Boot + PostgreSQL service, with Flyway migrations, authentication and Testcontainers tests.
-3. Switch the Pages source to GitHub Actions and watch the first run of `pages.yml`.
-4. Speed up Yen's algorithm by using A* for spur searches.
+- **SVG map.** The browser draws the path geometry directly from the bundled data, so the map stays usable offline without a tile service.
 
 ## Contributing
 
