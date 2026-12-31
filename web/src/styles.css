@@ -590,3 +590,32 @@ input[type='file'].input { padding: 9px 10px; }
 .study-track .done { background: var(--ok); }
 .study-results { margin-block: 10px; }
 .study-results p { margin-block: 8px; }
+
+/* Meet: each traveler has a numbered badge and a matching path. */
+.tab { font-family: var(--font-display); font-size: 1rem; padding-inline: 4px; }
+.p0 { --walker: var(--route); }
+.p1 { --walker: var(--line-surveyed); }
+.p2 { --walker: var(--ok); }
+.p3 { --walker: var(--warn); }
+.p4 { --walker: var(--ink); }
+.route-leg .route-line { stroke: var(--walker, var(--route)); }
+.meet-person, .meet-trip { display: grid; align-items: center; gap: 7px; grid-template-columns: 26px minmax(0,1fr) 62px auto; margin-bottom: 9px; }
+.meet-person select { min-width: 0; padding: 6px; }
+.meet .walk-row input { width: auto; }
+.person { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; color: var(--paper); background: var(--walker); }
+.meet-labels { padding-left: 33px; padding-right: 22px; display: flex; justify-content: space-between; color: var(--ink-2); font-size: .875rem; }
+.meet-remove { font-size: 1.5rem; min-width: 36px; height: 44px; background: none; color: var(--ink); border: 0; }
+.meet-sign { padding: 16px; border-radius: 6px; background: var(--sign); color: var(--on-sign); }
+.meet-sign h3 { font: 700 2rem/1.1 var(--font-display); margin: 7px 0 14px; }
+.meet-sign b { font: 700 1.4rem var(--font-display); }
+.meet-trip { grid-template-columns: 26px minmax(0,1fr) auto; padding-block: 5px; border-bottom: 1px solid var(--rule); }
+.meet-trip > div:last-child { text-align: right; font-variant-numeric: tabular-nums; max-width: 100px; }
+.meet-bar { background: var(--rule); border-radius: 6px; margin-top: 6px; }
+.meet-bar i { display: block; border-radius: inherit; height: 7px; background: var(--walker); }
+.meet .check { margin-block: 8px; }
+.meet textarea { min-height: 150px; }
+@media (max-width: 390px) { .tab { font-size: .92rem; padding-inline: 3px; } }
+.person-marker .building-box { fill: var(--walker); stroke: var(--walker); }
+.meeting-point .building-box { stroke-width: 3px; stroke: var(--ink); }
+.meet .btn { min-height: 44px; }
+.meet .meet-remove { min-width: 44px; }

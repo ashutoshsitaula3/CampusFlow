@@ -76,7 +76,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
     if (!overlay.fitNodes.length) return;
     const xs = overlay.fitNodes.map((i) => net.px[i]), ys = overlay.fitNodes.map((i) => net.py[i]);
     // Leave room for the controls and labels: about a fifth of the smaller side, within sensible limits.
-    const pad = clamp(Math.min(size.w, size.h) * 0.2, 70, 150);
+    const pad = size.w < 500 && overlay.fitKey.startsWith('meet-') ? 40 : clamp(Math.min(size.w, size.h) * 0.2, 70, 150);
     // Extra room on the right keeps routes and labels clear of the zoom buttons.
     setView(fitView(padBounds(boundsOf(xs, ys), 150), size.w, size.h, { left: pad, right: pad + 70, top: pad, bottom: pad }));
   }, [overlay.fitKey, overlay.fitNodes, net, size.w, size.h]);
@@ -322,7 +322,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
           const { d, len } = toPath(r.nodes);
           if (!d) return null;
           return (
-            <g key={`${r.role}-${r.nodes.join('.')}`} className={`route route-${r.role}`} aria-hidden="true">
+            <g key={`${r.role}-${r.walker ?? ''}-${r.nodes.join('.')}`} className={`route route-${r.role}${r.walker == null ? '' : ' p'+r.walker}`} aria-hidden="true">
               <path d={d} className="route-casing" />
               <path d={d} className="route-line" style={{ ['--len' as string]: Math.ceil(len) }} />
             </g>
@@ -336,6 +336,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
           const stop = overlay.markers.find((m) => m.node === i && m.kind === 'stop');
           const w = net.names[i].length * 6.6 + 12;
           const time = overlay.reach?.times[i];
+          const meetClass = stop && overlay.fitKey.startsWith('meet-') ? stop.label === 'M' ? ' meeting-point' : ' person-marker p' + (Number(stop.label) - 1) : '';
           const eta = time == null || isFrom ? '' : !Number.isFinite(time) ? '–' : time > 99 ? '99+' : String(time);
           const kind = isTo ? 'to' : isFrom ? 'from' : stop ? 'stop' : 'plain';
           return (
@@ -344,7 +345,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
             <g
               data-marker={i}
               ref={(el) => { if (el) markerRefs.current.set(i, el); else markerRefs.current.delete(i); }}
-              className={`building building-${kind}`}
+              className={`building building-${kind}${meetClass}`}
               role="button"
               tabIndex={0}
               aria-label={`${net.names[i]}${eta ? time === Infinity ? ', no path' : ', ' + time + ' min' : ''}${isFrom ? ', start' : ''}${isTo ? ', destination' : ''}${stop ? `, stop ${stop.label}` : ''}. Press Enter for options.`}
@@ -355,7 +356,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
               <rect x={sx - 9} y={sy - 9} width={18} height={18} rx={3} className="building-box" />
               <rect x={sx - 14} y={sy - 14} width={28} height={28} className="building-hit" />
             </g>
-            <g className={`building building-${kind}`} aria-hidden="true" style={{ pointerEvents: 'none' }}>
+            <g className={`building building-${kind}${meetClass}`} aria-hidden="true" style={{ pointerEvents: 'none' }}>
               {eta && !isTo && <text x={sx} y={sy + 4} textAnchor="middle" className="reach-eta">{eta}</text>}
               {(isFrom || isTo || stop) && <text x={sx} y={sy + 4.5} textAnchor="middle" className="building-glyph" aria-hidden="true">{isFrom ? 'A' : isTo ? 'B' : stop!.label}</text>}
               {labelShown.has(String(i)) && <text x={sx} y={sy + 24} textAnchor="middle" aria-hidden="true" className={`building-label${isFrom || isTo ? ' is-strong' : ''}`} style={{ ['--w' as string]: `${w}px` }}>{net.names[i]}</text>}
@@ -421,7 +422,7 @@ export function MapView({ net, from, to, overlay, closed, editClosures, onToggle
           className="map-popover"
           role="group"
           aria-label={`${net.names[picked]}: choose an action`}
-          style={{ left: Math.min(Math.max(pickedPos[0], 90), size.w - 90), top: Math.min(pickedPos[1] + 30, size.h - 110) }}
+          style={{ left: Math.min(Math.max(pickedPos[0], 90), size.w - 90), top: Math.max(6, Math.min(pickedPos[1] + 30, size.h - 80 - 50 * actions.length)), maxHeight: size.h - 12, overflowY: 'auto' }}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setPicked(null); markerRefs.current.get(picked)?.focus(); } }}
         >
           <p className="popover-title">{net.names[picked]}</p>

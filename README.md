@@ -10,6 +10,14 @@ Try the default College Union Building → Pennsylvania Hall walk, then open **A
 
 Independent student project. The college has not endorsed or surveyed these routes.
 
+## Where should we meet?
+
+[Try Meet](https://ashutoshsitaula3.github.io/CampusFlow/?view=meet) with two to five walkers. For a noon meetup from Hanson Hall and the Science Center at 80 m/min, **Longest walk** recommends Musselman Library. Both walkers should leave by 11:56. Switch to **Group total** to see whether a different spot saves time overall.
+
+Each walker can set a pace. The planner runs Dijkstra once per walker, then ranks the buildings everyone can reach, including starting buildings. It breaks ties using the other objective. Path closures apply to everyone, and you can exclude mapped stairs. Select a building to compare routes and copy departure times. Estimates assume outdoor travel only. Building hours and step-free access are unverified.
+
+![Two walking routes meet at Musselman Library](docs-assets/meet.png)
+
 ## Check a prediction on foot
 
 [Open the 30-walk study](https://ashutoshsitaula3.github.io/CampusFlow/?view=study) to track ten walks on each of three routes. Selecting a route sets its endpoints and the model pace of 80 m/min. The study summary groups measurements by direction and omits individual trip timestamps.
@@ -114,7 +122,7 @@ cd web
 npm ci
 npm run dev        # development server
 npm run build      # typecheck + production build into web/dist
-npm test           # 224 unit and component tests (vitest)
+npm test           # 236 unit and component tests (vitest)
 ```
 
 Browser tests need a Chrome or Chromium:
@@ -125,7 +133,7 @@ npx playwright test                     # normal setup
 PW_CHANNEL=chrome npx playwright test    # use an installed Chrome instead
 ```
 
-They cover route planning, the schedule, offline reload, a mobile viewport, and axe accessibility scans of every tab in both themes (0 violations at the time of writing). A separate test checks WCAG contrast for 79 colour pairs across both themes.
+They cover route planning, the schedule, offline reload, a mobile viewport, and axe accessibility scans of every tab in both themes (0 violations at the time of writing). A separate test checks WCAG contrast for colour pairs across both themes.
 
 Features: a searchable, keyboard-operable map with zoom and pan; route cards with an A/B swap and stairs preference (allow, avoid, never); closed-path marking; errands ordering; a weekly schedule with `.ics` import, conflict and insufficient-time detection, and departure times; saved places and history; optional reminders; a step-through view of Dijkstra, A* and bidirectional search; and import of your own datasets.
 

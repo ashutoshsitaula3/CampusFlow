@@ -87,7 +87,7 @@ test('dark theme applies before first paint on a return visit and has no accessi
   await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await expect(page.getByRole('group', { name: /^Route to / })).toBeVisible();
-  for (const tab of ['Route', 'Reach', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
+  for (const tab of ['Route', 'Reach', 'Meet', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
     await page.getByRole('tab', { name: tab }).click();
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map((v) => `${tab}: ${v.id}`)).toEqual([]);
@@ -96,7 +96,7 @@ test('dark theme applies before first paint on a return visit and has no accessi
 
 test('light theme has no accessibility violations on any tab', async ({ page }) => {
   await open(page);
-  for (const tab of ['Route', 'Reach', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
+  for (const tab of ['Route', 'Reach', 'Meet', 'Errands', 'Schedule', 'Algorithms', 'Data']) {
     await page.getByRole('tab', { name: tab }).click();
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map((v) => `${tab}: ${v.id}`)).toEqual([]);

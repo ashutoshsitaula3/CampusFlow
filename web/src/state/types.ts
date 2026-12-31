@@ -2,7 +2,7 @@ import type { ClassEvent } from '../engine/schedule';
 
 import type { StairsMode } from '../engine/routing';
 export type { StairsMode };
-export type Tab = 'route' | 'reach' | 'errands' | 'schedule' | 'lab' | 'data';
+export type Tab = 'route' | 'reach' | 'meet' | 'errands' | 'schedule' | 'lab' | 'data';
 
 export interface RouteOptions {
   /** Walking pace in metres per minute. */
@@ -25,7 +25,7 @@ export interface ScheduleSettings {
 
 export interface MapOverlay {
   reach?: { minutes: number; times: Float64Array; lines: string; inside: Set<number>; selected: number | null };
-  routes: { nodes: number[]; role: 'primary' | 'alt' | 'errand' | 'leg' }[];
+  routes: { nodes: number[]; walker?: number; role: 'primary' | 'alt' | 'errand' | 'leg' }[];
   markers: { node: number; label: string; kind: 'from' | 'to' | 'stop' }[];
   trace: TraceOverlay | null;
   /** Changing this value re-fits the view to `fitNodes`. */
