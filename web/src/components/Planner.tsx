@@ -16,6 +16,8 @@ import { ErrandsPanel, MAX_STOPS } from './ErrandsPanel';
 import { LabPanel } from './LabPanel';
 import { MapView, type MapAction } from './MapView';
 import { ReachPanel } from './ReachPanel';
+import { MeetPanel, type MeetingSettings } from './MeetPanel';
+import { startingGroup } from '../engine/meet';
 import { RoutePanel, type LocateControl } from './RoutePanel';
 import { SchedulePanel } from './SchedulePanel';
 import { ErrorBoundary } from './Status';
@@ -45,7 +47,13 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
   const key = (name: string) => `campusflow.v2.${name}.${dsId}`;
   const example = EXAMPLE_ROUTES[dsId]?.every((id) => net.index.has(id)) ? EXAMPLE_ROUTES[dsId] : null;
 
-  const [tab, setTab] = useState<Tab>(() => new URLSearchParams(window.location.search).get('view') === 'reach' ? 'reach' : 'route');
+  const [tab, setTab] = useState<Tab>(() => {
+    const view = new URLSearchParams(window.location.search).get('view');
+    return view === 'reach' || view === 'meet' ? view : 'route';
+  });
+  const [meeting, setMeeting] = useState<MeetingSettings>({ goal: 'longest', time: '12:00', skipSteps: false });
+  const [group, setGroup] = useState(() => startingGroup(net));
+  const [pin, setPin] = useState<number | null>(null);
   const [fromId, setFromId] = usePersisted<string | null>(key('from'), example?.[0] ?? null, isNullableString);
   const [toId, setToId] = usePersisted<string | null>(key('to'), example?.[1] ?? null, isNullableString);
   const [opts, setOpts] = usePersisted<RouteOptions>('campusflow.v2.opts', { paceMpm: DEFAULT_PACE_MPM, stairs: 'allow' }, isRouteOptions);
@@ -121,6 +129,10 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
   // ---- map actions depend on the section in use
   const actions: MapAction[] = useMemo(() => {
     const say = (n: number, what: string) => announce(`${what} ${net.names[n]}.`);
+    if (tab === 'meet') return [
+      {label: 'Meet here', run: (n) => {setPin(n); say(n, 'Meeting at');}},
+      ...group.map((_,i) => ({label:'Start walker '+(i+1)+' here', run:(n:number)=>setGroup(prev=>prev.map((w,k)=>k===i?{...w,start:n}:w))})),
+    ];
     if (tab === 'reach') return [{ label: 'Explore from here', run: (n) => { setStart(n); say(n, 'Exploring from'); } }];
     if (tab === 'errands') {
       return [
@@ -136,7 +148,7 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
       { label: 'Start here', run: (n) => { setFrom(n); say(n, 'Start set to'); back(); } },
       { label: 'Go here', run: (n) => { setTo(n); say(n, 'Destination set to'); back(); } },
     ];
-  }, [tab, net, stops, from, settings, setFrom, setTo, setSettings, toggleStop, announce]);
+  }, [tab, net, group, stops, from, settings, setFrom, setTo, setSettings, toggleStop, announce]);
 
   return (
     <main className="layout">
@@ -175,6 +187,9 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
               {exploring ? <ReachPanel net={net} origin={origin} onOrigin={setStart} pace={opts.paceMpm} blocked={scenario} setBlocked={setScenario} onOverlay={setOverlay} />
                 : <p>No named buildings on this map. Choose another dataset under Data.</p>}
             </TabPanel>
+            <TabPanel tab="meet" active={tab}>
+              <MeetPanel settings={meeting} update={setMeeting} net={net} group={group} change={setGroup} closed={closedEdges} pin={pin} pick={setPin} onOverlay={setOverlay} />
+            </TabPanel>
             <TabPanel tab="errands" active={tab}>
               <ErrandsPanel net={net} from={from} onFrom={setFrom} cost={cost} opts={opts} selected={stops} setSelected={setStops} onOverlay={setOverlay} favorites={favorites} onToggleFavorite={toggleFavorite} />
             </TabPanel>
@@ -193,8 +208,8 @@ export function Planner({ net, entries, currentId, onSelectDataset, onImport, an
 
       <section className="map-pane" aria-label="Map">
         <MapView key={exploring ? 'scenario' : 'planner'} net={net}
-          from={exploring ? origin : tab === 'schedule' ? null : from}
-          to={exploring ? overlay.reach?.selected ?? null : tab === 'errands' || tab === 'schedule' ? null : to}
+          from={exploring ? origin : tab === 'schedule' || tab === 'meet' ? null : from}
+          to={exploring ? overlay.reach?.selected ?? null : tab === 'errands' || tab === 'schedule' || tab === 'meet' ? null : to}
           overlay={overlay} closed={exploring ? scenario : closedEdges} editClosures={exploring || editClosures}
           onToggleClosure={exploring ? (edge) => setScenario(prev => {
             const next = new Set(prev);

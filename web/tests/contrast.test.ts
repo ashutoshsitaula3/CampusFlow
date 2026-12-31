@@ -48,6 +48,10 @@ const PAIRS: Pair[] = [
   ['trace-fwd', 'map-bg', GRAPHIC, 'search trace'], ['trace-back', 'map-bg', GRAPHIC, 'search trace, backward'],
   ['bad', 'map-bg', GRAPHIC, 'closed paths'],
   ['focus', 'paper', GRAPHIC, 'focus ring'], ['focus', 'map-bg', GRAPHIC, 'focus ring on the map'],
+  ['paper', 'route', TEXT, 'first walker badge'],
+  ['paper', 'line-surveyed', TEXT, 'second walker badge'],
+  ['ok', 'map-bg', GRAPHIC, 'third walker path'],
+  ['warn', 'map-bg', GRAPHIC, 'fourth walker path'],
   ['ink', 'map-bg', GRAPHIC, 'neatline and building outlines'],
 ];
 
@@ -59,6 +63,11 @@ describe('theme tokens', () => {
 
   it('every var() used in the stylesheet is defined', () => {
     const defined = new Set([...Object.keys(themes.light), 'hard-shadow', 'font', 'font-display', 'panel-w', 'masthead-h', 'len', 'w']);
+    // Walker colours are scoped aliases of theme tokens, not global colours.
+    const aliases = [...css.matchAll(/\.p[0-4] \{ --walker: var\(--([a-z-]+)\); \}/g)];
+    expect(aliases).toHaveLength(5);
+    for (const alias of aliases) expect(defined.has(alias[1])).toBe(true);
+    defined.add('walker');
     const used = [...css.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1]);
     expect(used.filter((u) => !defined.has(u))).toEqual([]);
   });
