@@ -16,7 +16,7 @@ python3 benchmarks/plot.py        # redraw benchmark.svg from results.json
 cd web
 npm ci
 npx tsc --noEmit
-npx vitest run                    # expect: 15 files, 221 tests
+npx vitest run                    # expect: 15 files, 224 tests
 npm run dev                       # dev server
 npm run build                     # output: web/dist
 npx playwright install chromium   # or: PW_CHANNEL=chrome npx playwright test

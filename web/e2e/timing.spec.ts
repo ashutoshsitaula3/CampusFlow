@@ -87,6 +87,12 @@ test('study loads each route and restores progress after a reload', async ({page
   const csv = await readFile(await (await pending).path(), 'utf8');
   expect(csv).toContain('Hanson Hall → Science Center,80,1,10,');
   expect(csv).not.toContain('2026-01-05');
+  const reportDownload = page.waitForEvent('download');
+  await study.getByText('Download report').click();
+  const report = await readFile(await (await reportDownload).path(), 'utf8');
+  expect(report).toContain('1 of 30 timed walks');
+  expect(report).toContain('Pending ten');
+  expect(report).not.toContain('2026-01-05');
   await page.locator('.walk-timer summary').click();
   await page.getByRole('button',{name:'Remove',exact:true}).click();
   await expect(study).toContainText('0 / 30');
