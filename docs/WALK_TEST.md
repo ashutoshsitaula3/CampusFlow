@@ -35,3 +35,17 @@ The timer snapshots the selected path, planned distance, pace and predicted seco
 Report the number of saved trials, exclusions, distinct routes, pace setting and per-route results. If you adjust the pace after reviewing the measurements, evaluate it on fresh walks. A small sample from one walker cannot establish accuracy for other people or the whole campus.
 
 Browser tests use a controlled clock. They exercise the feature and provide no field observations.
+
+## Automatic comparison
+
+After saving a walk, open **30-walk study → Download report** to generate a Markdown report locally. It contains route names and aggregate statistics. It omits timestamps and individual trips.
+
+For each route with ten eligible measurements, the study sorts departures chronologically. It takes the median of actual minus predicted seconds from the first five walks and adds that offset to the original prediction on each of the next five walks, with a one-second minimum. It compares mean absolute errors on those same five later walks. Higher adjusted error means the correction made predictions worse. This exploratory check leaves routing and walking pace untouched.
+
+For a starting reference, the default map at 80 m/min with all paths open gives the following estimates. These are computed predictions, not field observations.
+
+| Walk | Model distance | Predicted time (min:sec) |
+| --- | ---: | ---: |
+| Hanson Hall → Science Center | 484.64 m | 6:03 |
+| College Union Building → Pennsylvania Hall | 343.61 m | 4:18 |
+| Musselman Library → The Dining Center | 333.18 m | 4:10 |

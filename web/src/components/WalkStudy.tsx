@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { clock, type Prediction, type Sample } from '../engine/measure';
-import { goal, matches, perRoute, studyCsv, studyPace, studyResults } from '../engine/study';
+import { assessCorrection, studyReport, goal, matches, perRoute, studyCsv, studyPace, studyResults } from '../engine/study';
 import { download } from './DataPanel';
 
 export type PickRoute = (from: string, to: string, pace: number) => void;
@@ -31,8 +31,18 @@ export function WalkStudy({ samples, prediction, onPick }: {
       {stats && <div className="study-results">
         <strong>{count === goal ? 'Study summary' : 'Results so far'}</strong>
         <p>{clock(stats.meanAbsolute)} average absolute error · {stats.withinMinute} of {count} within one minute</p>
-        <button className="btn btn-small" onClick={() => download('campusflow-study.csv', studyCsv(result), 'text/csv;charset=utf-8')}>Export study summary</button>
-        <p className="note">Includes route names and totals. No timestamps or individual trips.</p>
+        {groups.map(group => {
+          const c = assessCorrection(group.trials);
+          if (!c) return null;
+          return <p key={group.from} className="note"><b>{group.label}</b><br />
+            Average absolute error on walks 6–10 was {c.original.toFixed(1)} s with the original estimate and {c.adjusted.toFixed(1)} s with the correction from walks 1–5.
+          </p>;
+        })}
+        <div className="walk-row">
+        <button className="btn btn-small" onClick={() => download('campusflow-report.md', studyReport(result), 'text/markdown;charset=utf-8')}>Download report</button>
+        <button className="btn btn-small btn-quiet" onClick={() => download('campusflow-study.csv', studyCsv(result), 'text/csv;charset=utf-8')}>Export study summary</button>
+        </div>
+        <p className="note">Both files include route names and aggregate results. Neither includes timestamps or individual records.</p>
       </div>}
       <p className="note">Counts the first ten saved timings per route in the direction shown, including previous walks at {studyPace} m/min. Other walks stay in Timing accuracy.</p>
     </div>}
